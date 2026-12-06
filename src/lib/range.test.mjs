@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { parseRange as r } from './range.js';
+assert.equal(r(null, 100), null);
+assert.deepEqual(r('bytes=0-', 100), { start: 0, end: 99 });
+assert.deepEqual(r('bytes=10-19', 100), { start: 10, end: 19 });
+assert.deepEqual(r('bytes=90-500', 100), { start: 90, end: 99 });
+assert.deepEqual(r('bytes=-10', 100), { start: 90, end: 99 });
+assert.equal(r('bytes=100-', 100), 'bad');
+assert.equal(r('bytes=5-2', 100), 'bad');
+console.log('range ok');
