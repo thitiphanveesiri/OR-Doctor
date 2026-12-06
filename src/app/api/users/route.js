@@ -6,7 +6,7 @@ import { audit, hashPassword, passwordProblem } from '@/lib/auth';
 const body = z.object({
   username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,40}$/),
   name: z.string().trim().min(1).max(80),
-  role: z.enum(['doctor', 'or', 'ex', 'ad']),
+  role: z.enum(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad']),
   doctor_id: z.string().max(40).nullish(),
   staff_name: z.string().max(80).nullish(),
   password: z.string().max(200),

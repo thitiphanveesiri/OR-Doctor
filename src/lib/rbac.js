@@ -5,7 +5,11 @@ export const emptyDr = () => ({ holes: '', got: '', plant: '', comment: '', comp
 const CASE_FIELDS = ['hn', 'names', 'name', 'dob', 'date', 'age', 'lead', 'team', 'void', 'sale'];
 const MEDIA_URL = /^\/api\/media\/[0-9a-f-]{36}$/;
 
-export const canRead = (u, row) => u.role === 'ex' || u.role === 'or' || (u.role === 'doctor' && row.owner === u.doctor_id);
+// COO / CEO (and the older generic 'ex' role) share the same executive rights: read-only access to every case and the dashboard.
+export const EXEC_ROLES = ['ex', 'coo', 'ceo'];
+export const isExec = (u) => EXEC_ROLES.includes(u.role);
+
+export const canRead = (u, row) => isExec(u) || u.role === 'or' || (u.role === 'doctor' && row.owner === u.doctor_id);
 
 // OR staff never receive the doctor's clinical section or doctor-only history lines.
 export function viewDoc(u, doc) {

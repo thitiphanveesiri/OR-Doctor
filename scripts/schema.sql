@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   username text UNIQUE NOT NULL,
   name text NOT NULL,
-  role text NOT NULL CHECK (role IN ('doctor','or','ex','ad')),
+  role text NOT NULL CHECK (role IN ('doctor','or','ex','coo','ceo','ad')),
   doctor_id text,
   staff_name text,
   password_hash text NOT NULL,
@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS users (
   created_at timestamptz NOT NULL DEFAULT now(),
   last_login timestamptz
 );
+-- Existing databases: widen the role list to include COO / CEO (safe to re-run).
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('doctor','or','ex','coo','ceo','ad'));
 CREATE TABLE IF NOT EXISTS sessions (
   id text PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,

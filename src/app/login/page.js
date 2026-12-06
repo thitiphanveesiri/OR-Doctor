@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
+import ThemeToggle from '../ThemeToggle';
 
 export default function Login() {
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState(false);
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('');
     const f = new FormData(e.target);
@@ -12,13 +13,27 @@ export default function Login() {
     else { setErr(j.error || 'เข้าสู่ระบบไม่สำเร็จ'); setBusy(false); }
   }
   return (
+    <>
+    <ThemeToggle fixed />
     <form className="box" onSubmit={submit}>
-      <h1>Medical &amp; OR · เข้าสู่ระบบ</h1>
+      <div className="logo" aria-hidden="true">+</div>
+      <h1>Medical &amp; OR</h1>
+      <p className="sub">เข้าสู่ระบบเพื่อใช้งาน</p>
       <label htmlFor="u">ชื่อผู้ใช้</label><input id="u" name="u" autoComplete="username" autoCapitalize="none" required />
-      <label htmlFor="p">รหัสผ่าน</label><input id="p" name="p" type="password" autoComplete="current-password" required />
+      <label htmlFor="p">รหัสผ่าน</label>
+      <div className="pw">
+        <input id="p" name="p" type={show ? 'text' : 'password'} autoComplete="current-password" required />
+        <button type="button" className="eye" onClick={() => setShow(!show)} aria-pressed={show} aria-label={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'} title={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+            {show && <path d="M3 3l18 18" />}
+          </svg>
+        </button>
+      </div>
       <p className="err" role="alert">{err}</p>
-      <button disabled={busy}>{busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}</button>
+      <button className="go" disabled={busy}>{busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}</button>
       <p className="mut">ระบบนี้มีข้อมูลสุขภาพ การเข้าใช้ทุกครั้งถูกบันทึก</p>
     </form>
+    </>
   );
 }

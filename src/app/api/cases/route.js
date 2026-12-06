@@ -5,7 +5,7 @@ import { encJson, hnHash } from '@/lib/crypto';
 import { viewDoc, newCase, validCore } from '@/lib/rbac';
 import { listCases } from '@/lib/cases';
 
-export const GET = guard(['doctor', 'or', 'ex'], async (_req, _c, user) => {
+export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (_req, _c, user) => {
   const cases = await listCases(user);
   return json({ cases });
 });

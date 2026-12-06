@@ -1,9 +1,25 @@
 :root{--g:#0A7D4F;--bg:#F3F6F4;--card:#fff;--ink:#0F1A14;--mut:#55645B;--line:#D5DED8;--bad:#B3261E}
-@media (prefers-color-scheme:dark){:root{--g:#3FD08F;--bg:#0D1310;--card:#16201A;--ink:#E8F0EB;--mut:#9DB0A4;--line:#2A382F;--bad:#FF8A80}}
+:root[data-theme=dark]{color-scheme:dark;--g:#3FD08F;--bg:#0D1310;--card:#16201A;--ink:#E8F0EB;--mut:#9DB0A4;--line:#2A382F;--bad:#FF8A80}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans Thai","Sarabun",sans-serif}
-.box{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-h1{font-size:20px;margin:0 0 16px}label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
-input{width:100%;min-height:44px;padding:8px 12px;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
-input:focus{outline:2px solid var(--g);border-color:var(--g)}
-button{width:100%;min-height:46px;margin-top:18px;font:inherit;font-weight:600;color:#fff;background:var(--g);border:0;border-radius:10px;cursor:pointer}
-button:disabled{opacity:.6}.err{color:var(--bad);min-height:1.4em;margin:10px 0 0;font-size:14px}.mut{color:var(--mut);font-size:13px}
+body{background:radial-gradient(900px 500px at 80% -10%,color-mix(in srgb,var(--g) 22%,transparent),transparent 60%),var(--bg)}
+.box{max-width:380px;margin:10vh auto;padding:32px 28px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 60px rgba(10,125,79,.18);animation:rise .6s cubic-bezier(.22,1,.36,1) both}@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.logo{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,#0A7D4F,#12A065);color:#fff;font-size:32px;font-weight:700;line-height:1;box-shadow:0 8px 20px rgba(10,125,79,.35)}
+.sub{text-align:center;color:var(--mut);margin:0 0 8px;font-size:14px}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--mut);cursor:pointer;transition:color .2s,background .2s}
+.eye:hover,.eye[aria-pressed=true]{color:var(--g);background:color-mix(in srgb,var(--g) 12%,transparent)}
+.eye:focus-visible,.go:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.box{animation:none}.go,.eye{transition:none}}
+/* login form only: these used to be global and broke every input/button in the app (date fields) */
+.box h1{font-size:22px;margin:0 0 4px;text-align:center}.box label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.box input{width:100%;min-height:44px;padding:8px 12px;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.box input:focus{outline:2px solid var(--g);border-color:var(--g)}
+.go{width:100%;min-height:46px;margin-top:18px;font:inherit;font-weight:600;color:#fff;background:linear-gradient(135deg,#0A7D4F,#12A065);border:0;border-radius:12px;cursor:pointer;transition:transform .2s,box-shadow .2s}.go:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 22px rgba(10,125,79,.35)}.go:active{transform:scale(.98)}
+.go:disabled{opacity:.6}.err{color:var(--bad);min-height:1.4em;margin:10px 0 0;font-size:14px}.mut{color:var(--mut);font-size:13px}
+
+/* theme toggle: shows the icon of the current mode (sun = light, crescent moon = dark) */
+.tg{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:99px;cursor:pointer;color:var(--mut);background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);transition:transform .35s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
+.tg:hover{transform:rotate(18deg) scale(1.08);color:var(--g)}.tg:active{transform:scale(.92)}
+.tg .moon{display:none}:root[data-theme=dark] .tg .sun{display:none}:root[data-theme=dark] .tg .moon{display:block}
+.tg-fixed{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:30}
+@media (prefers-reduced-motion:reduce){.tg{transition:none}}
