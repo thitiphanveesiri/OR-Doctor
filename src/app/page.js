@@ -22,7 +22,6 @@ export default async function Home() {
         <div className="hd row between">
           <h1>Medical &amp; OR</h1>
           <div className="row">
-            <label>โทนสี<select id="theme"><option value="">ตามเครื่อง</option><option value="light">สว่าง</option><option value="dark">มืด</option></select></label>
             <span id="who">{user.name}</span><button id="logout">ออกจากระบบ</button>
           </div>
         </div>

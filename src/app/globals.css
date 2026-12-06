@@ -1,10 +1,11 @@
 :root{--g:#0A7D4F;--bg:#F3F6F4;--card:#fff;--ink:#0F1A14;--mut:#55645B;--line:#D5DED8;--bad:#B3261E}
 @media (prefers-color-scheme:dark){:root{--g:#3FD08F;--bg:#0D1310;--card:#16201A;--ink:#E8F0EB;--mut:#9DB0A4;--line:#2A382F;--bad:#FF8A80}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans Thai","Sarabun",sans-serif}
-.box{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+body{background:radial-gradient(900px 500px at 80% -10%,color-mix(in srgb,var(--g) 22%,transparent),transparent 60%),var(--bg)}
+.box{max-width:380px;margin:12vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(10,125,79,.16);animation:rise .6s cubic-bezier(.22,1,.36,1) both}@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.box{animation:none}}
 /* login form only: these used to be global and broke every input/button in the app (date fields) */
 .box h1{font-size:20px;margin:0 0 16px}.box label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .box input{width:100%;min-height:44px;padding:8px 12px;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
 .box input:focus{outline:2px solid var(--g);border-color:var(--g)}
-.box button{width:100%;min-height:46px;margin-top:18px;font:inherit;font-weight:600;color:#fff;background:var(--g);border:0;border-radius:10px;cursor:pointer}
+.box button{width:100%;min-height:46px;margin-top:18px;font:inherit;font-weight:600;color:#fff;background:linear-gradient(135deg,#0A7D4F,#12A065);border:0;border-radius:12px;cursor:pointer;transition:transform .2s,box-shadow .2s}.box button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 22px rgba(10,125,79,.35)}.box button:active{transform:scale(.98)}
 .box button:disabled{opacity:.6}.err{color:var(--bad);min-height:1.4em;margin:10px 0 0;font-size:14px}.mut{color:var(--mut);font-size:13px}
