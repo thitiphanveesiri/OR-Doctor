@@ -4,6 +4,7 @@ import { getUser, audit } from '@/lib/auth';
 import { listCases, getMaster } from '@/lib/cases';
 import AppLoader from './AppLoader';
 import ThemeToggle from './ThemeToggle';
+import { driveOn } from '@/lib/drive';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export default async function Home() {
   const nonce = headers().get('x-nonce') || '';
   const cases = await listCases(user);
   if (user.role !== 'ad') await audit(user, 'case.list', null, String(cases.length));
-  const boot = { user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name }, master: await getMaster(), cases };
+  const boot = { drive: driveOn(), user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name }, master: await getMaster(), cases };
   // "<" is escaped so patient text can never close the script tag
   const data = JSON.stringify(boot).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   return (

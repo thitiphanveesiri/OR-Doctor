@@ -10,7 +10,7 @@ export function middleware(req) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${process.env.DRIVE_ROOT_FOLDER_ID ? ' https://www.googleapis.com' : ''}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
