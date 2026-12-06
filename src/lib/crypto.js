@@ -21,7 +21,7 @@ export function encrypt(buf) {
 export function decrypt(blob) {
   const b = Buffer.from(blob);
   if (b[0] !== 1) throw new Error('unknown ciphertext version');
-  const d = crypto.createDecipheriv('aes-256-gcm', k().enc, b.subarray(1, 13));
+  const d = crypto.createDecipheriv('aes-256-gcm', k().enc, b.subarray(1, 13), { authTagLength: 16 });
   d.setAuthTag(b.subarray(13, 29));
   return Buffer.concat([d.update(b.subarray(29)), d.final()]);
 }
