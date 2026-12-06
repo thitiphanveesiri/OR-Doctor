@@ -1,0 +1,28 @@
+import { sql } from '@/lib/db';
+import { json, fail, sameOrigin } from '@/lib/api';
+import { checkPassword, createSession, audit, clientIp, DUMMY_HASH } from '@/lib/auth';
+
+export async function POST(req) {
+  if (!sameOrigin(req)) return fail(403, 'forbidden');
+  const b = await req.json().catch(() => ({}));
+  const username = String(b.username || '').trim().toLowerCase().slice(0, 80);
+  const password = String(b.password || '').slice(0, 200);
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM audit_log WHERE action = 'login.fail' AND ip = ${clientIp()} AND at > now() - interval '15 minutes'`;
+  if (n >= 30) return fail(429, 'ลองผิดหลายครั้งเกินไป กรุณารอ 15 นาที');
+  const [u] = await sql`SELECT * FROM users WHERE username = ${username}`;
+  if (u?.locked_until && new Date(u.locked_until) > new Date()) {
+    await checkPassword(password, DUMMY_HASH);
+    return fail(429, 'บัญชีถูกล็อกชั่วคราว กรุณารอ 15 นาที');
+  }
+  const ok = await checkPassword(password, u?.password_hash || DUMMY_HASH); // same cost whether or not the user exists
+  if (!u || !u.active || !ok) {
+    if (u) await sql`UPDATE users SET failed = failed + 1, locked_until = CASE WHEN failed + 1 >= 5 THEN now() + interval '15 minutes' ELSE locked_until END WHERE id = ${u.id}`;
+    await audit(null, 'login.fail', null, username);
+    return fail(401, 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+  }
+  await sql`UPDATE users SET failed = 0, locked_until = NULL, last_login = now() WHERE id = ${u.id}`;
+  await sql`DELETE FROM sessions WHERE user_id = ${u.id} AND last_seen < now() - interval '1 day'`;
+  await createSession(u.id);
+  await audit(u, 'login.ok');
+  return json({ ok: true, mustChange: u.must_change });
+}

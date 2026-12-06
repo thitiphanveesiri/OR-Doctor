@@ -1,0 +1,16 @@
+import { sql } from '@/lib/db';
+import { guard, json, fail } from '@/lib/api';
+import { audit } from '@/lib/auth';
+
+const KEYS = ['doctors', 'staff', 'sales', 'types', 'punch', 'impl'];
+export const PUT = guard(['ad'], async (req, _c, user) => {
+  const b = await req.json().catch(() => ({}));
+  for (const k of KEYS) {
+    const v = b[k];
+    if (!Array.isArray(v) || v.length > 200 || JSON.stringify(v).length > 50_000) return fail(400, 'ข้อมูลไม่ถูกต้อง: ' + k);
+    if (v.some((x) => typeof x?.n !== 'string' || !x.n.trim() || x.n.length > 80)) return fail(400, 'ชื่อไม่ถูกต้อง: ' + k);
+  }
+  for (const k of KEYS) await sql`INSERT INTO master (key, value) VALUES (${k}, ${sql.json(b[k])}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+  await audit(user, 'master.update');
+  return json({ ok: true });
+});
