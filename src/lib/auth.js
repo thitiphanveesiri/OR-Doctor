@@ -13,11 +13,11 @@ export const hashPassword = (p) => bcrypt.hash(p, 12);
 export const checkPassword = (p, h) => bcrypt.compare(p, h);
 export const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 12);
 
-export function passwordProblem(p, username = '') {
-  if (typeof p !== 'string' || p.length < 10) return 'รหัสผ่านต้องยาวอย่างน้อย 10 ตัวอักษร';
+// The clinic chose simple passwords (e.g. date of birth), so there are no length or character rules: only "not empty".
+// Brute-force protection stays in the login route (account lock after 5 failures + per-IP limit).
+export function passwordProblem(p) {
+  if (typeof p !== 'string' || p.length < 1) return 'กรุณากรอกรหัสผ่าน';
   if (p.length > 200) return 'รหัสผ่านยาวเกินไป';
-  if (username && p.toLowerCase().includes(username.toLowerCase())) return 'รหัสผ่านต้องไม่มีชื่อผู้ใช้';
-  if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return 'รหัสผ่านต้องมีทั้งตัวอักษรและตัวเลข';
   return null;
 }
 

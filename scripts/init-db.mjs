@@ -17,7 +17,7 @@ for (const [k, v] of Object.entries(defaults)) await sql`INSERT INTO master (key
 
 const [{ n }] = await sql`SELECT count(*)::int AS n FROM users WHERE role = 'ad'`;
 if (!n) {
-  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 10) throw new Error('Set ADMIN_PASSWORD (10+ chars, letters and digits)');
+  if (!ADMIN_PASSWORD) throw new Error('Set ADMIN_PASSWORD');
   await sql`INSERT INTO users (username, name, role, password_hash, must_change)
             VALUES (${ADMIN_USERNAME.toLowerCase()}, 'ผู้ดูแลระบบ', 'ad', ${await bcrypt.hash(ADMIN_PASSWORD, 12)}, false)`;
   console.log(`Created admin "${ADMIN_USERNAME}" `);
