@@ -21,23 +21,24 @@ export function passwordProblem(p) {
   return null;
 }
 
-export const clientIp = () => (headers().get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+export const clientIp = async () => ((await headers()).get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
 
 export async function createSession(userId) {
   const token = crypto.randomBytes(32).toString('base64url');
   await sql`INSERT INTO sessions (id, user_id) VALUES (${sha(token)}, ${userId})`;
-  cookies().set(COOKIE, token, { httpOnly: true, secure: prod, sameSite: 'lax', path: '/', maxAge: MAX_MS / 1000 });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: prod, sameSite: 'lax', path: '/', maxAge: MAX_MS / 1000 });
 }
 
 export async function destroySession() {
-  const t = cookies().get(COOKIE)?.value;
+  const jar = await cookies();
+  const t = jar.get(COOKIE)?.value;
   if (t) await sql`DELETE FROM sessions WHERE id = ${sha(t)}`;
-  cookies().delete(COOKIE);
+  jar.delete(COOKIE);
 }
 
 // Returns the signed-in user or null. Checks idle/absolute expiry and that the account is still active.
 export async function getUser() {
-  const t = cookies().get(COOKIE)?.value;
+  const t = (await cookies()).get(COOKIE)?.value;
   if (!t) return null;
   const [r] = await sql`
     SELECT s.id AS sid, s.created_at, s.last_seen, u.id, u.username, u.name, u.role, u.doctor_id, u.staff_name, u.must_change
@@ -56,6 +57,6 @@ export async function getUser() {
 export async function audit(user, action, caseId = null, detail = null) {
   try {
     await sql`INSERT INTO audit_log (user_id, username, action, case_id, ip, detail)
-              VALUES (${user?.id ?? null}, ${user?.username ?? null}, ${action}, ${caseId}, ${clientIp()}, ${detail})`;
+              VALUES (${user?.id ?? null}, ${user?.username ?? null}, ${action}, ${caseId}, ${await clientIp()}, ${detail})`;
   } catch (e) { console.error('audit failed', e.message); }
 }

@@ -7,8 +7,8 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Medical & OR', robots: { index: false, follow: false } };
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
-export default function RootLayout({ children }) {
-  const nonce = headers().get('x-nonce') || '';
+export default async function RootLayout({ children }) {
+  const nonce = (await headers()).get('x-nonce') || '';
   // Light unless this browser saved dark; runs before paint so there is no flash
   const init = "try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}";
   return (<html lang="th" suppressHydrationWarning><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: init }} /></head><body>{children}</body></html>);

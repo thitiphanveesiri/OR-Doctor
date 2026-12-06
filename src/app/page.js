@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function Home() {
   const user = await getUser();
   if (!user) redirect('/login');
-  const nonce = headers().get('x-nonce') || '';
+  const nonce = (await headers()).get('x-nonce') || '';
   const cases = await listCases(user);
   if (user.role !== 'ad') await audit(user, 'case.list', null, String(cases.length));
   const boot = { drive: driveOn(), user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name }, master: await getMaster(), cases };

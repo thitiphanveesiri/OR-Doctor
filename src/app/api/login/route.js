@@ -7,7 +7,7 @@ export async function POST(req) {
   const b = await req.json().catch(() => ({}));
   const username = String(b.username || '').trim().toLowerCase().slice(0, 80);
   const password = String(b.password || '').slice(0, 200);
-  const [{ n }] = await sql`SELECT count(*)::int AS n FROM audit_log WHERE action = 'login.fail' AND ip = ${clientIp()} AND at > now() - interval '15 minutes'`;
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM audit_log WHERE action = 'login.fail' AND ip = ${await clientIp()} AND at > now() - interval '15 minutes'`;
   if (n >= 30) return fail(429, 'ลองผิดหลายครั้งเกินไป กรุณารอ 15 นาที');
   const [u] = await sql`SELECT * FROM users WHERE username = ${username}`;
   if (u?.locked_until && new Date(u.locked_until) > new Date()) {

@@ -20,7 +20,7 @@ export function guard(roles, fn, { allowMustChange = false } = {}) {
       const user = await getUser();
       if (!user) return fail(401, 'unauthorized');
       if (roles && !roles.includes(user.role)) return fail(403, 'ไม่มีสิทธิ์');
-      return await fn(req, ctx, user);
+      return await fn(req, ctx && { ...ctx, params: await ctx.params }, user);
     } catch (e) {
       if (e?.status) return fail(e.status, e.message);
       console.error(e);
