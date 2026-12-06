@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import ThemeToggle from '../ThemeToggle';
 
 export default function Login() {
   const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState(false);
@@ -12,6 +13,8 @@ export default function Login() {
     else { setErr(j.error || 'เข้าสู่ระบบไม่สำเร็จ'); setBusy(false); }
   }
   return (
+    <>
+    <ThemeToggle fixed />
     <form className="box" onSubmit={submit}>
       <div className="logo" aria-hidden="true">+</div>
       <h1>Medical &amp; OR</h1>
@@ -31,5 +34,6 @@ export default function Login() {
       <button className="go" disabled={busy}>{busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}</button>
       <p className="mut">ระบบนี้มีข้อมูลสุขภาพ การเข้าใช้ทุกครั้งถูกบันทึก</p>
     </form>
+    </>
   );
 }

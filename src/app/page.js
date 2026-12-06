@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { getUser, audit } from '@/lib/auth';
 import { listCases, getMaster } from '@/lib/cases';
 import AppLoader from './AppLoader';
+import ThemeToggle from './ThemeToggle';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ export default async function Home() {
         <div className="hd row between">
           <h1>Medical &amp; OR</h1>
           <div className="row">
+            <ThemeToggle />
             <span id="who">{user.name}</span><button id="logout">ออกจากระบบ</button>
           </div>
         </div>
