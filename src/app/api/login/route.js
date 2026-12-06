@@ -3,6 +3,17 @@ import { json, fail, sameOrigin } from '@/lib/api';
 import { checkPassword, createSession, audit, clientIp, DUMMY_HASH } from '@/lib/auth';
 
 export async function POST(req) {
+  try {
+    return await login(req);
+  } catch (e) {
+    console.error('login failed', e);
+    // Say which part is missing without leaking details: lets the person who deploys fix the setup
+    const why = !process.env.DATABASE_URL ? 'ยังไม่ได้ตั้งค่า DATABASE_URL' : !process.env.APP_SECRET ? 'ยังไม่ได้ตั้งค่า APP_SECRET' : /relation .* does not exist/.test(e?.message) ? 'ฐานข้อมูลยังไม่มีตาราง (ต้องรัน db:init)' : 'เชื่อมต่อฐานข้อมูลไม่ได้';
+    return fail(503, 'ระบบขัดข้อง: ' + why);
+  }
+}
+
+async function login(req) {
   if (!sameOrigin(req)) return fail(403, 'forbidden');
   const b = await req.json().catch(() => ({}));
   const username = String(b.username || '').trim().toLowerCase().slice(0, 80);
