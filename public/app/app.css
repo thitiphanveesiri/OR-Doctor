@@ -96,7 +96,7 @@ button.p:hover:not(:disabled),button[aria-pressed=true]:hover:not(:disabled){box
 .chk{transition:background .2s,border-color .2s,transform .25s var(--ease),box-shadow .2s}.chk:hover{transform:translateY(-1px)}.chk:has(input:checked){box-shadow:0 2px 10px color-mix(in srgb,var(--g) 25%,transparent)}
 tr{transition:background .15s}tbody tr:hover,table tr:hover>td{background:color-mix(in srgb,var(--g-soft) 55%,transparent)}
 .kpi .grid>div{border-radius:14px;background:linear-gradient(135deg,var(--g-soft),transparent);border:1px solid color-mix(in srgb,var(--g) 18%,transparent);transition:transform .3s var(--ease)}.kpi .grid>div:hover{transform:translateY(-2px)}
-.bar{transform-origin:left;animation:grow .7s var(--ease) both}
+.enter .bar{transform-origin:left;animation:grow .7s var(--ease) both}
 /* messages: green + check = success, red + ! = error; they no longer look alike */
 #msg{border-radius:12px;border:1px solid var(--bad);border-left-width:5px;display:flex;gap:10px;align-items:flex-start;animation:pop .35s var(--ease)}
 #msg::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bad);color:var(--card);font-weight:800;font-size:14px}
@@ -107,10 +107,10 @@ tr{transition:background .15s}tbody tr:hover,table tr:hover>td{background:color-
 @keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-#app>*{animation:rise .3s var(--ease) both}
-#app>*:nth-child(2){animation-delay:.05s}#app>*:nth-child(3){animation-delay:.1s}#app>*:nth-child(4){animation-delay:.15s}#app>*:nth-child(n+5){animation-delay:.2s}
+#app.enter>*{animation:rise .3s var(--ease) both}
+#app.enter>*:nth-child(2){animation-delay:.05s}#app.enter>*:nth-child(3){animation-delay:.1s}#app.enter>*:nth-child(4){animation-delay:.15s}#app.enter>*:nth-child(n+5){animation-delay:.2s}
 dialog[open]{animation:pop .3s var(--ease)}dialog[open]::backdrop{animation:fade .3s}
-details>summary{transition:color .2s}details[open]>*:not(summary){animation:fade .3s}
+details>summary{transition:color .2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#999;--g:#066140;--g-soft:#eee;color-scheme:light}header,#msg,.noprint,main button:not(.zoom),main>#app>p.row,details .sum{display:none!important}.card{box-shadow:none;break-inside:auto}.scroll{overflow:visible}tr,.sig{break-inside:avoid}*{print-color-adjust:exact}}
 
