@@ -1,4 +1,4 @@
-# Medical & OR — ระบบบันทึกเคสปลูกผม (Next.js + Postgres, deploy บน Vercel)
+# BEQ D&R Report — ระบบบันทึกเคสปลูกผม (Next.js + Postgres, deploy บน Vercel)
 
 ## อัปเดตฐานข้อมูลเดิม (เพิ่มบทบาท COO / CEO)
 รัน `npm run db:init` อีกครั้งหนึ่งครั้ง (รันซ้ำได้ ข้อมูลเดิมไม่หาย) แล้วสร้างบัญชี COO / CEO ในหน้าแอดมิน

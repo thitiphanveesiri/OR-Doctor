@@ -16,8 +16,8 @@ export default function Login() {
     <>
     <ThemeToggle fixed />
     <form className="box" onSubmit={submit}>
-      <div className="logo" aria-hidden="true">+</div>
-      <h1>Medical &amp; OR</h1>
+      <img className="brand-logo" src="/brand/logo.png" alt="BEQ Hair Clinic" width="720" height="487" />
+      <h1>BEQ D&amp;R Report</h1>
       <p className="sub">เข้าสู่ระบบเพื่อใช้งาน</p>
       <label htmlFor="u">ชื่อผู้ใช้</label><input id="u" name="u" autoComplete="username" autoCapitalize="none" required />
       <label htmlFor="p">รหัสผ่าน</label>

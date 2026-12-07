@@ -23,3 +23,5 @@ body{background:radial-gradient(900px 500px at 80% -10%,color-mix(in srgb,var(--
 .tg .moon{display:none}:root[data-theme=dark] .tg .sun{display:none}:root[data-theme=dark] .tg .moon{display:block}
 .tg-fixed{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:30}
 @media (prefers-reduced-motion:reduce){.tg{transition:none}}
+/* BEQ logo on the sign-in card (white version in dark mode) */
+.brand-logo{display:block;width:170px;max-width:64%;height:auto;margin:0 auto 14px}:root[data-theme=dark] .brand-logo{filter:brightness(0) invert(1)}

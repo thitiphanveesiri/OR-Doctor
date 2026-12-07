@@ -11,7 +11,7 @@ header .hd{padding-top:12px;padding-bottom:12px}
 .note{background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:500}.note .hd{padding-top:6px;padding-bottom:6px}
 main{padding-top:16px;padding-bottom:48px}
 h1{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;margin:0;color:#fff}
-h1::before{content:"+";display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--g);color:var(--on);font-size:22px;font-weight:700;line-height:1}
+h1::before{content:"";display:block;width:38px;height:38px;border-radius:10px;background:var(--g) url(/brand/logo-mark-white.png) center/70% no-repeat}
 h2{font-size:18px;font-weight:600;margin:0 0 10px}
 .card>h2:first-child::before{content:"";display:inline-block;width:4px;height:1em;margin-right:8px;border-radius:2px;background:var(--g);vertical-align:-2px}
 h3{font-size:15px;font-weight:600;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
@@ -78,7 +78,7 @@ input.bad{border:2px solid #c62828!important;background:#fdecea!important;color:
 :root[data-theme=dark]{--hd1:#0A2A1D;--hd2:#0F5A3C;--sh2:0 2px 6px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.4)}
 body{background:radial-gradient(1200px 500px at 85% -10%,var(--g-soft),transparent 60%),var(--bg);background-attachment:fixed}
 header{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,var(--hd1),var(--hd2));border-bottom:0;box-shadow:0 6px 24px rgba(10,125,79,.28)}
-h1::before{background:var(--glass);border:1px solid var(--glass-b);color:#fff;backdrop-filter:blur(6px);transition:transform .4s var(--ease)}
+h1::before{background-color:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(6px);transition:transform .4s var(--ease)}
 h1:hover::before{transform:rotate(90deg) scale(1.08)}
 header .tg{width:38px;height:38px;color:#fff;background:var(--glass);border-color:var(--glass-b);backdrop-filter:blur(6px)}header .tg:hover{background:#fff;color:#0A5C3B}
 #who{color:#fff;font-size:14px;font-weight:500;opacity:.92}

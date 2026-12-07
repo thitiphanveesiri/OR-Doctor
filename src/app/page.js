@@ -23,7 +23,7 @@ export default async function Home() {
       <link rel="stylesheet" href="/app/app.css" />
       <header>
         <div className="hd row between">
-          <h1>Medical &amp; OR</h1>
+          <h1>BEQ D&amp;R Report</h1>
           <div className="row">
             <ThemeToggle />
             <span id="who">{user.name}</span><button id="logout">ออกจากระบบ</button>
