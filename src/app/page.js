@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getUser, audit } from '@/lib/auth';
-import { listCases, getMaster } from '@/lib/cases';
+import { listCases, getMaster, pollMark } from '@/lib/cases';
 import AppLoader from './AppLoader';
 import ThemeToggle from './ThemeToggle';
 import { driveOn } from '@/lib/drive';
@@ -12,9 +12,10 @@ export default async function Home() {
   const user = await getUser();
   if (!user) redirect('/login');
   const nonce = (await headers()).get('x-nonce') || '';
+  const at = await pollMark();
   const cases = await listCases(user);
   if (user.role !== 'ad') await audit(user, 'case.list', null, String(cases.length));
-  const boot = { drive: driveOn(), user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name }, master: await getMaster(), cases };
+  const boot = { drive: driveOn(), user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name }, master: await getMaster(), cases, at };
   // "<" is escaped so patient text can never close the script tag
   const data = JSON.stringify(boot).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   return (

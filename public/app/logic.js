@@ -1,0 +1,78 @@
+// Pure rules used by app.js, kept apart so they can be tested without a browser (src/lib/logic.test.mjs).
+Object.assign(globalThis, (() => {
+  const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+  const span = (a, b) => (mins(b) - mins(a) + 1440) % 1440;
+  // shortcut: an end earlier than the start counts as "next day" only up to 12 h, so ordinary typos are still rejected
+  const okSpan = (a, b) => b > a || (b < a && span(a, b) <= 720);
+
+  // r = one staff row {s,e}, o = the procedure {start,end}. s/e = outside the procedure window, o = end not after start
+  const crewBad = (r, o) => {
+    if (o.start && o.end) {
+      const len = span(o.start, o.end), at = (t) => span(o.start, t);
+      const s = !!r.s && at(r.s) > len, e = !!r.e && at(r.e) > len;
+      return { s, e, o: !!(r.s && r.e) && (s || e ? !okSpan(r.s, r.e) : at(r.e) <= at(r.s)) };
+    }
+    return { s: !!(o.start && r.s) && span(o.start, r.s) > 720, e: !!(o.end && r.e) && span(r.e, o.end) > 720, o: !!(r.s && r.e) && !okSpan(r.s, r.e) };
+  };
+
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const eq = (a, b) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => eq(v, b[i]))) ||
+    (isObj(a) && isObj(b) && [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => eq(a[k], b[k])));
+
+  // Three-way merge: b = what both started from, m = this screen, t = the server. Same field changed twice: server wins and is reported.
+  function merge3(b, m, t, path, clash) {
+    if (eq(m, b) || eq(m, t)) return t;
+    if (eq(t, b)) return m;
+    const lose = () => { clash.push({ path, mine: m, kept: t }); return t; };
+    if (isObj(m) && isObj(t)) {
+      const out = {};
+      for (const k of Object.keys({ ...t, ...m })) { // server key order first
+        const v = merge3(b?.[k], m[k], t[k], path ? `${path}.${k}` : k, clash);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    if (Array.isArray(m) && Array.isArray(t)) {
+      const base = b || [];
+      if (/^or\.[gq]\./.test(path)) // graft cells: one column per trimmer, merged cell by cell
+        return Array.from({ length: Math.max(m.length, t.length) }, (_, i) => merge3(base[i] ?? '', m[i] ?? '', t[i] ?? '', `${path}.${i}`, clash));
+      if (m.length >= base.length && t.length >= base.length) { // nothing removed: merge old rows, keep both sides' new rows
+        const head = base.map((x, i) => merge3(x, m[i], t[i], `${path}.${i}`, clash));
+        const theirs = t.slice(base.length);
+        return head.concat(theirs, m.slice(base.length).filter((x) => !theirs.some((y) => eq(x, y))));
+      }
+    }
+    return lose();
+  }
+
+  const DATA = ['hn', 'names', 'dob', 'date', 'lead', 'team', 'dr', 'or', 'req'];
+
+  function mergeCase(base, mine, server, role) {
+    const copy = (x) => JSON.parse(JSON.stringify(x));
+    const b = copy(base), m = copy(mine), t = copy(server), clash = [];
+    for (const k of ['void', 'final'])
+      if (t[k] && !b[k]) return { doc: t, clash: eq(m, b) ? [] : [{ path: k, mine: '', kept: t[k] }] };
+    const doc = merge3(b, m, t, '', clash);
+    // append-only histories: server's entries first, then this screen's new ones
+    for (const k of ['log', 'edits']) if (t[k] || m[k]) doc[k] = (t[k] || []).concat((m[k] || []).slice((b[k] || []).length));
+    for (let i = clash.length - 1; i >= 0; i--) if (/^(log|edits)(\.|$)/.test(clash[i].path)) clash.splice(i, 1);
+    // graft columns follow the trimmer list: if the list changed on one side while the other typed numbers, never mix them
+    const names = (c) => (c.or?.p?.[2] || []).map((r) => r.n);
+    const block = (c) => [c.or?.p?.[2], c.or?.g, c.or?.q];
+    if (!eq(names(m), names(t)) && !eq(block(m), block(b)) && !eq(block(t), block(b))) {
+      doc.or.p[2] = t.or.p[2]; doc.or.g = t.or.g; doc.or.q = t.or.q;
+      clash.push({ path: 'or.grafts', mine: block(m), kept: block(t) });
+    }
+    // the server ignores OR edits once the OR record has been submitted
+    if (role === 'or' && t.or?.sent && !b.or?.sent && !eq(m.or, b.or)) { doc.or = t.or; clash.push({ path: 'or', mine: '', kept: '' }); }
+    // a signature or a close is a statement about what that person saw
+    const changed = (x) => DATA.some((k) => !eq(x[k], b[k]));
+    const dropSign = () => { if (doc.sign) { delete doc.sign; clash.push({ path: 'sign', mine: '', kept: '' }); } };
+    if (m.sign && !b.sign && changed(t)) dropSign();
+    if (t.sign && !b.sign && changed(m)) dropSign();
+    if (m.final && !b.final && changed(t)) { doc.final = t.final; clash.push({ path: 'final', mine: '', kept: '' }); }
+    return { doc, clash };
+  }
+
+  return { okSpan, crewBad, mergeCase };
+})());

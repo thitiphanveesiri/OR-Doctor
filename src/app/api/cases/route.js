@@ -3,11 +3,13 @@ import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { encJson, hnHash } from '@/lib/crypto';
 import { viewDoc, newCase, validCore } from '@/lib/rbac';
-import { listCases } from '@/lib/cases';
+import { listCases, pollMark } from '@/lib/cases';
 
-export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (_req, _c, user) => {
-  const cases = await listCases(user);
-  return json({ cases });
+export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, _c, user) => {
+  const since = new Date(new URL(req.url).searchParams.get('since') || NaN);
+  const at = await pollMark();
+  const cases = await listCases(user, Number.isNaN(since.getTime()) ? null : since);
+  return json({ cases, at });
 });
 
 export const POST = guard(['doctor', 'or'], async (req, _c, user) => {

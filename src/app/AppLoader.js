@@ -7,10 +7,13 @@ export default function AppLoader({ nonce }) {
   useEffect(() => {
     if (window.__clinicLoaded) return; // React StrictMode runs effects twice in dev
     window.__clinicLoaded = true;
-    const s = document.createElement('script');
-    s.src = '/app/app.js';
-    if (nonce) s.nonce = nonce;
-    document.body.append(s);
+    for (const src of ['/app/logic.js', '/app/app.js']) {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false; // keep this order
+      if (nonce) s.nonce = nonce;
+      document.body.append(s);
+    }
   }, [nonce]);
   return null;
 }

@@ -48,6 +48,7 @@ export function applyWrite(u, old, inc) {
   } else if (u.role === 'or') {
     if (old.final) throw httpError(403, 'รายงานปิดแล้ว');
     if (!old.or?.sent) out.or = inc.or;
+    if (!same(out.or, old.or)) delete out.sign; // the doctor signed different data
     const oldReq = old.req || [], incReq = Array.isArray(inc.req) ? inc.req : [];
     if (!same(incReq.slice(0, oldReq.length), oldReq)) throw httpError(403, 'ไม่มีสิทธิ์แก้การแจ้งเดิม');
     out.req = oldReq.concat(incReq.slice(oldReq.length).map((r) => ({ ...r, done: '' })));
