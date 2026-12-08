@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../public/app/logic.js';
 
-const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk } = globalThis;
+const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk, splits, splitDelta } = globalThis;
 const base = () => ({ id: 'C-0001', dr: { holes: '', plant: '' }, or: { bp: '', start: '', sent: '', p: [[], [], []], g: {}, q: {} }, req: [], log: ['a'], edits: [] });
 const edit = (f) => { const d = base(); f(d); return d; };
 
@@ -70,4 +70,13 @@ test('adjustments add to table 6 without changing it; concurrent ones are not st
 
 test('punch size is a positive number', () => {
   assert.deepEqual(['0.9', '1', '1.25', '0', '-1', '1,2', 'abc', ''].map(punchOk), [true, true, true, false, false, false, false, false]);
+});
+
+test('splitting grafts keeps the hair count', () => {
+  const types = [1, 2, 3, 4].map((h) => ({ id: h * 10, h }));
+  assert.deepEqual(splits(3), [[2, 1], [1, 1, 1]]);
+  assert.equal(splits(4).length, 4);
+  assert.deepEqual(splitDelta(types, 20, 20, [1, 1]), { 20: -20, 10: 40 });
+  assert.deepEqual(splitDelta(types, 30, 30, [2, 1]), { 30: -30, 20: 30, 10: 30 });
+  for (const t of types) for (const parts of splits(t.h)) assert.equal(Object.entries(splitDelta(types, t.id, 7, parts)).reduce((a, [id, v]) => a + (id / 10) * v, 0), 0);
 });
