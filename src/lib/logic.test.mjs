@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../public/app/logic.js';
 
-const { mergeCase, crewBad, okSpan, graftTotals, adjusted } = globalThis;
+const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk } = globalThis;
 const base = () => ({ id: 'C-0001', dr: { holes: '', plant: '' }, or: { bp: '', start: '', sent: '', p: [[], [], []], g: {}, q: {} }, req: [], log: ['a'], edits: [] });
 const edit = (f) => { const d = base(); f(d); return d; };
 
@@ -66,4 +66,8 @@ test('adjustments add to table 6 without changing it; concurrent ones are not st
   const r = mergeCase(base(), mine, theirs, false);
   assert.deepEqual(r.doc.adj.map((a) => a.why), ['b']);
   assert.equal(r.clash[0].path, 'adj');
+});
+
+test('punch size is a positive number', () => {
+  assert.deepEqual(['0.9', '1', '1.25', '0', '-1', '1,2', 'abc', ''].map(punchOk), [true, true, true, false, false, false, false, false]);
 });
