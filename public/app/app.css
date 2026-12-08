@@ -111,6 +111,19 @@ tr{transition:background .15s}tbody tr:hover,table tr:hover>td{background:color-
 #app.enter>*:nth-child(2){animation-delay:.05s}#app.enter>*:nth-child(3){animation-delay:.1s}#app.enter>*:nth-child(4){animation-delay:.15s}#app.enter>*:nth-child(n+5){animation-delay:.2s}
 dialog[open]{animation:pop .3s var(--ease)}dialog[open]::backdrop{animation:fade .3s}
 details>summary{transition:color .2s}
+/* new case form: labelled groups, one wide button at the end */
+.newcase>.sec{grid-column:1/-1;margin:10px 0 0;font-size:15px;color:var(--g);border-bottom:1.5px solid color-mix(in srgb,var(--g) 25%,transparent);padding-bottom:4px}
+.newcase>.sec:first-child{margin-top:0}
+.newcase>button.p{grid-column:1/-1;min-height:52px;margin-top:6px;font-size:17px}
+.seq:empty{display:none}
+/* motion that answers a tap: a new person, a filled time, a delete question, a jump target */
+.person.new{animation:pop .35s var(--ease)}
+input.filled{animation:lit .9s ease-out}
+.confirm{animation:pop .25s var(--ease)}
+.flash{animation:lit 1.1s ease-out}
+@keyframes lit{0%,35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 45%,transparent)}100%{box-shadow:0 0 0 4px transparent}}
+/* phones: a shorter header leaves more room for the form */
+@media (max-width:560px){h1{font-size:16px;gap:8px}h1::before{width:30px;height:30px}header .tg{width:32px;height:32px;min-height:32px}header button#logout{min-height:32px;padding:2px 12px;font-size:13px}#who{font-size:13px}.note{font-size:11.5px;line-height:1.35}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#999;--g:#066140;--g-soft:#eee;color-scheme:light}header,#msg,.noprint,main button:not(.zoom),main>#app>p.row,details .sum{display:none!important}.card{box-shadow:none;break-inside:auto}.scroll{overflow:visible}tr,.sig{break-inside:avoid}*{print-color-adjust:exact}}
 

@@ -34,6 +34,18 @@ Object.assign(globalThis, (() => {
     }
     if (Array.isArray(m) && Array.isArray(t)) {
       const base = b || [];
+      // people and files are matched by who/which they are: by position, one person's numbers could land on another
+      const key = /^or\.p\.\d+$/.test(path) ? 'n' : /^dr\.(img|vid)$/.test(path) ? 'id' : '';
+      if (key) {
+        const find = (list, id) => list.find((x) => x?.[key] === id), out = [];
+        for (const id of new Set([...t, ...m, ...base].map((x) => x?.[key]))) {
+          const was = find(base, id), a = find(m, id), z = find(t, id);
+          const blank = key === 'n' && a && z ? { n: id, qty: '', s: '', e: '' } : undefined; // both added the same person
+          const v = merge3(was ?? blank, a, z, `${path}.${out.length}`, clash);
+          if (v !== undefined) out.push(v);
+        }
+        return out;
+      }
       if (/^or\.[gq]\./.test(path)) // graft cells: one column per trimmer, merged cell by cell
         return Array.from({ length: Math.max(m.length, t.length) }, (_, i) => merge3(base[i] ?? '', m[i] ?? '', t[i] ?? '', `${path}.${i}`, clash));
       if (m.length >= base.length && t.length >= base.length) { // nothing removed: merge old rows, keep both sides' new rows
@@ -112,5 +124,5 @@ Object.assign(globalThis, (() => {
 
   const punchOk = (v) => /^\d{1,2}(\.\d{1,2})?$/.test(v) && +v > 0;
 
-  return { okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta };
+  return { okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
 })());
