@@ -2,7 +2,7 @@ import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { encJson, hnHash } from '@/lib/crypto';
-import { viewDoc, newCase, validCore } from '@/lib/rbac';
+import { newCase, validCore } from '@/lib/rbac';
 import { listCases, pollMark } from '@/lib/cases';
 
 export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, _c, user) => {
@@ -27,5 +27,5 @@ export const POST = guard(['doctor', 'or'], async (req, _c, user) => {
     throw e;
   }
   await audit(user, 'case.create', doc.id);
-  return json({ v: 1, doc: viewDoc(user, doc) });
+  return json({ v: 1, doc });
 });

@@ -15,7 +15,7 @@ export default async function Home() {
   const at = await pollMark();
   const cases = await listCases(user);
   if (user.role !== 'ad') await audit(user, 'case.list', null, String(cases.length));
-  const boot = { drive: driveOn(), user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name }, master: await getMaster(), cases, at };
+  const boot = { drive: driveOn(), user: { name: user.name, role: user.role, doctorId: user.doctor_id, staffName: user.staff_name, person: user.person }, master: await getMaster(), cases, at };
   // "<" is escaped so patient text can never close the script tag
   const data = JSON.stringify(boot).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   return (

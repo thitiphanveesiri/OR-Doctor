@@ -3,13 +3,14 @@ import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { encrypt } from '@/lib/crypto';
 import { sniff } from '@/lib/sniff';
+import { editableCase } from '@/lib/cases';
 
 const MAX = 4 * 1024 * 1024; // Vercel request bodies are limited to ~4.5 MB; the browser shrinks images first. Videos are not shrunk, so a clip must fit in 4 MB
 const MAX_VIDEOS = 3;
-export const POST = guard(['doctor'], async (req, _c, user) => {
+export const POST = guard(['doctor', 'or'], async (req, _c, user) => {
   const caseId = new URL(req.url).searchParams.get('case') || '';
-  const [c] = await sql`SELECT id, owner FROM cases WHERE id = ${caseId}`;
-  if (!c || c.owner !== user.doctor_id) return fail(404, 'ไม่พบเคส');
+  const c = await editableCase(user, caseId);
+  if (!c) return fail(404, 'ไม่พบเคส');
   const buf = Buffer.from(await req.arrayBuffer());
   if (!buf.length || buf.length > MAX) return fail(413, 'ไฟล์ใหญ่เกินกำหนด');
   const mime = sniff(buf); // trust the bytes, not the header

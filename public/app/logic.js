@@ -45,9 +45,9 @@ Object.assign(globalThis, (() => {
     return lose();
   }
 
-  const DATA = ['hn', 'names', 'dob', 'date', 'lead', 'team', 'dr', 'or', 'req'];
+  const DATA = ['hn', 'names', 'dob', 'date', 'lead', 'team', 'dr', 'or', 'req', 'adj'];
 
-  function mergeCase(base, mine, server, role) {
+  function mergeCase(base, mine, server, isOwner) {
     const copy = (x) => JSON.parse(JSON.stringify(x));
     const b = copy(base), m = copy(mine), t = copy(server), clash = [];
     for (const k of ['void', 'final'])
@@ -63,8 +63,14 @@ Object.assign(globalThis, (() => {
       doc.or.p[2] = t.or.p[2]; doc.or.g = t.or.g; doc.or.q = t.or.q;
       clash.push({ path: 'or.grafts', mine: block(m), kept: block(t) });
     }
-    // the server ignores OR edits once the OR record has been submitted
-    if (role === 'or' && t.or?.sent && !b.or?.sent && !eq(m.or, b.or)) { doc.or = t.or; clash.push({ path: 'or', mine: '', kept: '' }); }
+    // two adjustments made without seeing each other could subtract the same grafts twice, so only the saved one stays
+    const added = (x) => (x.adj?.length || 0) > (b.adj?.length || 0);
+    if (added(m) && (added(t) || !eq(names(t), names(b)))) {
+      if (t.adj) doc.adj = t.adj; else delete doc.adj;
+      clash.push({ path: 'adj', mine: '', kept: '' });
+    }
+    // except for the owner doctor, the server ignores OR edits once the OR record has been submitted
+    if (!isOwner && t.or?.sent && !b.or?.sent && !eq(m.or, b.or)) { doc.or = t.or; clash.push({ path: 'or', mine: '', kept: '' }); }
     // a signature or a close is a statement about what that person saw
     const changed = (x) => DATA.some((k) => !eq(x[k], b[k]));
     const dropSign = () => { if (doc.sign) { delete doc.sign; clash.push({ path: 'sign', mine: '', kept: '' }); } };
@@ -74,5 +80,26 @@ Object.assign(globalThis, (() => {
     return { doc, clash };
   }
 
-  return { okSpan, crewBad, mergeCase };
+  // g = graft table {typeId: [per trimmer]}. Row 4 is "Transaction" (trimmer quantities), not a graft type. t.h = hairs per graft
+  function graftTotals(g, trimmers, types) {
+    let grafts = 0, hairs = 0;
+    for (const [id, cells] of Object.entries(g || {})) {
+      if (+id === 4) continue;
+      const n = cells.slice(0, trimmers).reduce((a, v) => a + (+v || 0), 0);
+      grafts += n;
+      hairs += n * (types.find((t) => String(t.id) === id)?.h || 0);
+    }
+    return { grafts, hairs };
+  }
+
+  // table 6 plus every adjustment {g: {typeId: [change per trimmer]}}
+  function adjusted(g, adj) {
+    const out = {};
+    for (const src of [g || {}, ...(adj || []).map((a) => a.g)])
+      for (const [id, cells] of Object.entries(src))
+        cells.forEach((v, i) => { if (+v) (out[id] ??= [])[i] = (out[id][i] || 0) + +v; });
+    return out;
+  }
+
+  return { okSpan, crewBad, mergeCase, graftTotals, adjusted };
 })());

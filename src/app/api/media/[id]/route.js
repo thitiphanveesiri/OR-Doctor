@@ -4,16 +4,17 @@ import { audit } from '@/lib/auth';
 import { decrypt } from '@/lib/crypto';
 import { parseRange } from '@/lib/range';
 import { open, trash } from '@/lib/drive';
+import { editableCase } from '@/lib/cases';
 
 // A row whose bytes start with "DRIVE:" holds the Drive file id instead of the file itself. shortcut: marker instead of a column, to avoid a database migration; add a column when migrations are approved.
 const driveId = (buf) => (buf.subarray(0, 6).toString() === 'DRIVE:' ? buf.subarray(6).toString() : null);
 
 const UUID = /^[0-9a-f-]{36}$/;
-const find = async (id) => (UUID.test(id) ? (await sql`SELECT m.*, c.owner FROM media m JOIN cases c ON c.id = m.case_id WHERE m.id = ${id}`)[0] : null);
+const find = async (id) => (UUID.test(id) ? (await sql`SELECT * FROM media WHERE id = ${id}`)[0] : null);
 
-export const GET = guard(['doctor', 'ex', 'coo', 'ceo'], async (req, { params }, user) => {
+export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, { params }, user) => {
   const m = await find(params.id);
-  if (!m || (user.role === 'doctor' && m.owner !== user.doctor_id)) return fail(404, 'ไม่พบไฟล์');
+  if (!m) return fail(404, 'ไม่พบไฟล์');
   await audit(user, 'media.view', m.case_id);
   const buf = decrypt(m.data), did = driveId(buf);
   if (did) {
@@ -30,9 +31,9 @@ export const GET = guard(['doctor', 'ex', 'coo', 'ceo'], async (req, { params },
   return new Response(buf, { headers: h });
 });
 
-export const DELETE = guard(['doctor'], async (_req, { params }, user) => {
+export const DELETE = guard(['doctor', 'or'], async (_req, { params }, user) => {
   const m = await find(params.id);
-  if (!m || m.owner !== user.doctor_id) return fail(404, 'ไม่พบไฟล์');
+  if (!m || !(await editableCase(user, m.case_id))) return fail(404, 'ไม่พบไฟล์');
   const did = driveId(decrypt(m.data));
   await sql`DELETE FROM media WHERE id = ${m.id}`;
   if (did) await trash(did).catch((e) => console.error('drive trash failed', e));
