@@ -101,5 +101,7 @@ Object.assign(globalThis, (() => {
     return out;
   }
 
-  return { okSpan, crewBad, mergeCase, graftTotals, adjusted };
+  const punchOk = (v) => /^\d{1,2}(\.\d{1,2})?$/.test(v) && +v > 0;
+
+  return { okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk };
 })());
