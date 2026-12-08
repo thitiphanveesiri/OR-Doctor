@@ -142,6 +142,5 @@ input.filled{animation:lit .9s ease-out}
 .time{display:flex;align-items:flex-end;gap:4px;min-width:0}.time label{flex:1}.time input{width:100%;min-width:0}
 .time button{color:var(--g);border-color:var(--g);padding-inline:8px;font-size:13px;white-space:nowrap}
 .chips button{border-radius:99px;border-style:dashed;border-color:var(--g);color:var(--g)}
-.chips select{border-radius:99px;border-style:dashed}
 .confirm{background:var(--bad-bg);border:1.5px solid var(--bad);border-radius:12px;padding:10px;margin-top:8px}
 .confirm .row{margin-top:8px}.confirm .yes{background:var(--bad);border-color:var(--bad);color:var(--card)}

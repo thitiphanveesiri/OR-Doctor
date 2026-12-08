@@ -39,7 +39,8 @@ const canSee=()=>role!=='ad';
 const member=c=>role!=='ad'&&!isEx()&&(owns(c)||(!!U.person&&(c.team.includes(U.person)||c.lead===U.person)));
 const canEdit=c=>!c.void&&member(c)&&(owns(c)||!c.final);
 // doctors may take any position, ticked in the team or not
-const pool=c=>[...new Set([...c.team,...doctors.filter(d=>d.on).map(d=>d.n)])];
+// positions take the case staff and, of the doctors, only the owner
+const pool=c=>[...new Set([...c.team.filter(n=>!isDoc(n)),ROLES[c.owner]].filter(Boolean))];
 const canManage=c=>!c.void&&(owns(c)||(canEdit(c)&&c.lead===U.person));
 const status=c=>c.void?['ยกเลิกแล้ว','bad']:c.final?['ปิดรายงานแล้ว','ok']:c.dr.sent&&c.or.sent?['รอแพทย์ตรวจทาน','wait']:['กำลังบันทึก',''];
 const tag=([t,k])=>`<span class="tag ${k}">${t}</span>`;
@@ -78,8 +79,8 @@ const topics=()=>({...REQ,'or.g':'ตารางกราฟต์','or.q':'ต
 function notices(){const c=cur,t=topics();return `<div class="card"><h2>แจ้งแพทย์ให้แก้ไข</h2>${role==='or'&&canEdit(c)?`<div class="grid"><label>ส่วนที่ผิด<select id="rk">${Object.entries(t).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label>รายละเอียด (ผิดอย่างไร ค่าที่ถูกคืออะไร)<input id="rw"></label><button class="p" data-a="ask">แจ้งแพทย์</button></div>`:''}${c.req.map((r,i)=>`<p><b>${t[r.k]??'Implanter'}</b>: ${esc(r.msg)}<br><span class="mut">${esc(r.by)} · ${esc(r.at)}${r.done?' · แพทย์รับทราบ '+esc(r.done):''}</span> ${tag(r.done?['ดำเนินการแล้ว','ok']:['รอแพทย์','wait'])} ${!r.done&&owns(c)?`<button data-a="ack" data-i="${i}">ทำเครื่องหมายว่าดำเนินการแล้ว</button>`:''}</p>`).join('')||'<p class="mut">ยังไม่มีการแจ้ง</p>'}</div>`}
 // a time box with a one-tap "now" while it is still empty
 const timeField=(l,p,ok,extra)=>`<div class="time">${field(l,p,'time',ok,extra)}${ok&&!get(p)?`<button data-a="now" data-for="f-${p}" aria-label="ใส่เวลาตอนนี้ ช่อง${l}">ตอนนี้</button>`:''}</div>`;
-// tap a team member to add them; other doctors sit in one list so eight positions stay short
-const addBar=(c,i,list)=>{const free=pool(c).filter(m=>!list.some(x=>x.n===m)),mine=new Set([...c.team,ROLES[c.owner]]),near=free.filter(m=>mine.has(m)).sort(byName),far=free.filter(m=>!mine.has(m)).sort(byName);if(list.length>=CATS[i][1])return `<p class="mut">ครบ ${CATS[i][1]} คนแล้ว</p>`;return `<div class="row chips noprint">${near.map(n=>`<button data-a="addp" data-i="${i}" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')}${far.length?`<select data-other="${i}" id="other-${i}" aria-label="เพิ่มแพทย์คนอื่นเป็น${CATS[i][0]}"><option value="">+ แพทย์คนอื่น</option>${far.map(n=>`<option>${esc(n)}</option>`).join('')}</select>`:''}${free.length?'':'<span class="mut">เพิ่มครบทุกคนแล้ว</span>'}</div>`};
+// tap a name to add that person to the position
+const addBar=(c,i,list)=>{if(list.length>=CATS[i][1])return `<p class="mut">ครบ ${CATS[i][1]} คนแล้ว</p>`;const free=pool(c).filter(m=>!list.some(x=>x.n===m)).sort(byName);return `<div class="row chips noprint">${free.map(n=>`<button data-a="addp" data-i="${i}" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')||'<span class="mut">เพิ่มครบทุกคนแล้ว</span>'}</div>`};
 // deleting takes two taps; the person is remembered by name because rows can move when someone else saves
 let askDel='',justAdded='',justFilled='';
 const delKey=(i,name)=>`${cur.id}|${i}|${name}`;
@@ -263,7 +264,6 @@ say('');if(t.dataset.f){const [o,k]=t.dataset.f.split('.');if(o==='D'){D[k]=t.va
 if(t.dataset.k){if('time'in t.dataset){const v=t.value.trim(),q=t.dataset.k;if(v&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)){say('เวลาใช้รูปแบบ 24 ชั่วโมง เช่น 09:30 หรือ 18:45 (00:00–23:59)');t.value=get(q);return}const st=q==='or.start'||/\.s$/.test(q),oth=get(q==='or.start'?'or.end':q==='or.end'?'or.start':st?q.replace(/\.s$/,'.e'):q.replace(/\.e$/,'.s')),a=st?v:oth,b=st?oth:v;if(a&&b&&!okSpan(a,b)){say('เวลาจบต้องมากกว่าเวลาเริ่ม และห้ามเท่ากัน (เช่น เริ่ม 11:30 จบ 12:30)');t.value=get(q);return}}if('int'in t.dataset&&!isInt(t.value)){say('ใส่ได้เฉพาะจำนวนเต็มไม่ติดลบ');t.value=get(t.dataset.k);return}if(t.type==='number'&&+t.value<0){say('ค่าต้องไม่ติดลบ');t.value=get(t.dataset.k);return}edit(t.dataset.k,t.value)}
 else if(t.dataset.punch){const v=[...document.querySelectorAll('input[data-punch]')].map(x=>x.value.trim()).filter(Boolean),bad=v.some(x=>!punchOk(x))?'Punch ใส่เป็นตัวเลข เช่น 0.9 หรือ 1.0':new Set(v).size<v.length?'Punch ขนาดนี้ใส่แล้ว':'';if(bad){say(bad);t.value=cur.or.punch[t.dataset.punch]??'';return}if(orOk())edit('or.punch',v)}
 else if(t.dataset.use){const [j,k]=t.dataset.use.split('.'),r=cur.or.p[PLANT][j];if(!orOk()||!r)return;const old=r[k],l=label(`or.p.${PLANT}.${j}.${k}`);if(t.checked)r[k]='';else delete r[k];logEdit('or',t.checked?`เพิ่ม ${l}`:`เอาออก ${l}: ${old||'-'}`)}
-else if(t.dataset.other){if(t.value){const m=acts.addp({dataset:{i:t.dataset.other,n:t.value}});if(m){say(m);t.value='';return}}}
 else if(t.dataset.multi){edit(t.dataset.multi,[...document.querySelectorAll(`input[data-multi="${t.dataset.multi}"]:checked`)].map(x=>x.value))}
 else if(t.dataset.master){const a=MASTER[t.dataset.master],x=a[t.dataset.i],n=t.value.trim();if(!n||a.some(y=>y!==x&&y.n===n)){say('ชื่อว่างหรือซ้ำ');t.value=x.n;return}x.n=n;if(t.dataset.master==='d')ROLES[x.id]=n;fillRoles()}
 else if(t.type==='file'){uploadFiles(t);return}
