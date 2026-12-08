@@ -41,7 +41,8 @@ export async function getUser() {
   const t = (await cookies()).get(COOKIE)?.value;
   if (!t) return null;
   const [r] = await sql`
-    SELECT s.id AS sid, s.created_at, s.last_seen, u.id, u.username, u.name, u.role, u.doctor_id, u.staff_name, u.must_change
+    SELECT s.id AS sid, s.created_at, s.last_seen, u.id, u.username, u.name, u.role, u.doctor_id, u.staff_name, u.must_change,
+      (SELECT d->>'n' FROM master, jsonb_array_elements(value) d WHERE key = 'doctors' AND d->>'id' = u.doctor_id) AS doctor_name
     FROM sessions s JOIN users u ON u.id = s.user_id
     WHERE s.id = ${sha(t)} AND u.active`;
   if (!r) return null;
@@ -51,7 +52,7 @@ export async function getUser() {
     return null;
   }
   if (now - new Date(r.last_seen) > 60_000) await sql`UPDATE sessions SET last_seen = now() WHERE id = ${r.sid}`;
-  return { id: r.id, username: r.username, name: r.name, role: r.role, doctor_id: r.doctor_id, staff_name: r.staff_name, must_change: r.must_change };
+  return { id: r.id, username: r.username, name: r.name, role: r.role, doctor_id: r.doctor_id, staff_name: r.staff_name, must_change: r.must_change, person: r.role === 'or' ? r.staff_name : r.doctor_name };
 }
 
 export async function audit(user, action, caseId = null, detail = null) {

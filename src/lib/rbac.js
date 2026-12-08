@@ -1,4 +1,4 @@
-import { httpError } from './api';
+const httpError = (status, message) => Object.assign(new Error(message), { status });
 
 // What each role may see and write. Enforced here on the server; the browser UI only mirrors it.
 export const emptyDr = () => ({ holes: '', got: '', plant: '', comment: '', comp: 'ไม่มี', compText: '', img: [], vid: [], sent: '' });
@@ -9,25 +9,19 @@ const MEDIA_URL = /^\/api\/media\/[0-9a-f-]{36}$/;
 export const EXEC_ROLES = ['ex', 'coo', 'ceo'];
 export const isExec = (u) => EXEC_ROLES.includes(u.role);
 
-export const canRead = (u, row) => isExec(u) || u.role === 'or' || (u.role === 'doctor' && row.owner === u.doctor_id);
+// Every clinical user reads every case. Filling needs to be the owner doctor, the team lead or in the case team.
+export const canRead = (u) => isExec(u) || u.role === 'or' || u.role === 'doctor';
+export const isOwner = (u, doc) => u.role === 'doctor' && doc.owner === u.doctor_id;
+export const isMember = (u, doc) => (u.role === 'doctor' || u.role === 'or') && (isOwner(u, doc) || (!!u.person && (!!doc.team?.includes(u.person) || doc.lead === u.person)));
+export const canEdit = (u, doc) => !doc.void && isMember(u, doc) && (isOwner(u, doc) || !doc.final);
 
-// OR staff never receive the doctor's clinical section or doctor-only history lines.
-export function viewDoc(u, doc) {
-  if (u.role !== 'or') return doc;
-  const d = structuredClone(doc);
-  d.dr = { ...emptyDr(), comp: '', sent: doc.dr?.sent || '' };
-  d.rev = [];
-  d.log = (d.log || []).filter((l) => !l.includes(' · [แพทย์] '));
-  d.edits = (d.edits || []).filter((e) => e.side !== 'dr');
-  return d;
-}
-
+const validAdj = (a) => typeof a?.why === 'string' && !!a.g && Object.values(a.g).every((r) => Array.isArray(r) && r.every((v) => v === null || Number.isInteger(v)));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-function appendOnly(oldVisible, oldFull, incoming, what) {
+function appendOnly(old, incoming, what) {
   incoming = Array.isArray(incoming) ? incoming : [];
-  if (!same(incoming.slice(0, oldVisible.length), oldVisible)) throw httpError(409, `${what} แก้ย้อนหลังไม่ได้`);
-  return oldFull.concat(incoming.slice(oldVisible.length));
+  if (!same(incoming.slice(0, old.length), old)) throw httpError(409, `${what} แก้ย้อนหลังไม่ได้`);
+  return old.concat(incoming.slice(old.length));
 }
 
 function clean(doc) {
@@ -38,27 +32,34 @@ function clean(doc) {
 // Returns the new stored document, or throws 403/409. `old` is the full stored doc.
 export function applyWrite(u, old, inc) {
   if (old.void) throw httpError(409, 'เคสนี้ถูกยกเลิกแล้ว');
+  if (!isMember(u, old)) throw httpError(403, 'กรอกได้เฉพาะเคสที่คุณอยู่ในทีม');
   const out = structuredClone(old);
-  const vis = viewDoc(u, old);
-  if (u.role === 'doctor') {
-    if (old.owner !== u.doctor_id) throw httpError(403, 'ไม่มีสิทธิ์');
-    for (const k of Object.keys(inc)) if (!['id', 'owner', 'created', 'log', 'edits', 'req', 'line'].includes(k)) out[k] = inc[k];
-    out.req = Array.isArray(inc.req) ? inc.req : old.req; // doctor marks requests done
+  if (isOwner(u, old)) {
+    for (const k of Object.keys(inc)) if (!['id', 'owner', 'created', 'log', 'edits', 'req', 'line', 'adj'].includes(k)) out[k] = inc[k];
+    out.req = Array.isArray(inc.req) ? inc.req : old.req; // owner marks requests done
     out.line = inc.line ?? old.line;
-  } else if (u.role === 'or') {
+    if (!inc.sign) delete out.sign; // an edit after signing removes the signature
+  } else {
     if (old.final) throw httpError(403, 'รายงานปิดแล้ว');
     if (!old.or?.sent) out.or = inc.or;
-    if (!same(out.or, old.or)) delete out.sign; // the doctor signed different data
-    const oldReq = old.req || [], incReq = Array.isArray(inc.req) ? inc.req : [];
-    if (!same(incReq.slice(0, oldReq.length), oldReq)) throw httpError(403, 'ไม่มีสิทธิ์แก้การแจ้งเดิม');
-    out.req = oldReq.concat(incReq.slice(oldReq.length).map((r) => ({ ...r, done: '' })));
-    if (u.staff_name && u.staff_name === old.lead) {
-      for (const k of CASE_FIELDS) if (k in inc) out[k] = inc[k];
-      if (old.sign && !inc.sign) delete out.sign;
+    // only the owner submits the doctor record; only a doctor account enters the plant count
+    out.dr = { ...old.dr, ...inc.dr, sent: old.dr?.sent || '', plant: u.role === 'doctor' ? inc.dr?.plant ?? old.dr?.plant : old.dr?.plant };
+    if (u.role === 'or') {
+      const oldReq = old.req || [], incReq = Array.isArray(inc.req) ? inc.req : [];
+      if (!same(incReq.slice(0, oldReq.length), oldReq)) throw httpError(403, 'ไม่มีสิทธิ์แก้การแจ้งเดิม');
+      out.req = oldReq.concat(incReq.slice(oldReq.length).map((r) => ({ ...r, done: '' })));
     }
-  } else throw httpError(403, 'ไม่มีสิทธิ์');
-  out.log = appendOnly(vis.log || [], old.log || [], inc.log, 'ประวัติ');
-  out.edits = appendOnly(vis.edits || [], old.edits || [], inc.edits, 'ประวัติการแก้ไข');
+    if (u.person === old.lead) for (const k of CASE_FIELDS) if (k in inc) out[k] = inc[k];
+    // the doctor signed different data (signing itself stays with the owner)
+    if (['or', 'dr', ...CASE_FIELDS].some((k) => !same(out[k], old[k]))) delete out.sign;
+  }
+  if (old.adj || inc.adj) { // graft adjustments: add only, never rewrite
+    out.adj = appendOnly(old.adj || [], inc.adj ?? old.adj, 'การปรับกราฟต์');
+    if (!out.adj.slice((old.adj || []).length).every(validAdj)) throw httpError(400, 'การปรับกราฟต์ไม่ถูกต้อง');
+    if (!isOwner(u, old) && !same(out.adj, old.adj || [])) delete out.sign;
+  }
+  out.log = appendOnly(old.log || [], inc.log, 'ประวัติ');
+  out.edits = appendOnly(old.edits || [], inc.edits, 'ประวัติการแก้ไข');
   out.id = old.id; out.owner = old.owner;
   return clean(out);
 }
@@ -72,7 +73,7 @@ export function newCase(u, inc, validDoctorIds) {
   d.dr = { ...emptyDr(), ...d.dr, img: [], vid: [], sent: '' };
   d.or = { ...(d.or || {}), sent: '' };
   Object.assign(d, { final: '', req: [], rev: [], edits: [], log: Array.isArray(d.log) ? d.log.slice(0, 1) : [] });
-  delete d.sign; delete d.void;
+  delete d.sign; delete d.void; delete d.adj;
   return d;
 }
 

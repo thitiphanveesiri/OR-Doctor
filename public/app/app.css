@@ -72,7 +72,7 @@ dialog::backdrop{background:rgba(8,14,11,.65)}
 .crew{margin-top:10px}.crew th,.crew td{padding:6px 8px;text-align:left}.crew td+td,.crew th+th{text-align:right;white-space:nowrap;width:1%}.crew .cat th{background:var(--g-soft);color:var(--g)}
 input.bad{border:2px solid #c62828!important;background:#fdecea!important;color:#7f1d1d!important}
 :root[data-theme=dark] input.bad{background:#4a1d1d!important;color:#fecaca!important;border-color:#f87171!important}
-.sig{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:10/3;background:#fff;border:1.5px dashed var(--line);border-radius:10px}canvas.sig{touch-action:none;cursor:crosshair}
+
 /* ---- modern layer: gradient header, soft depth, motion. Colors still come from the tokens above, so light/dark follow the device */
 :root{--r:16px;--ease:cubic-bezier(.22,1,.36,1);--hd1:#0B6B45;--hd2:#12A065;--glass:rgba(255,255,255,.14);--glass-b:rgba(255,255,255,.34);--sh2:0 2px 6px rgba(15,26,20,.08),0 14px 34px rgba(10,125,79,.12)}
 :root[data-theme=dark]{--hd1:#0A2A1D;--hd2:#0F5A3C;--sh2:0 2px 6px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.4)}
