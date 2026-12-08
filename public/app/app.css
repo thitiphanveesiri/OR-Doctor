@@ -115,3 +115,20 @@ details>summary{transition:color .2s}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#999;--g:#066140;--g-soft:#eee;color-scheme:light}header,#msg,.noprint,main button:not(.zoom),main>#app>p.row,details .sum{display:none!important}.card{box-shadow:none;break-inside:auto}.scroll{overflow:visible}tr,.sig{break-inside:avoid}*{print-color-adjust:exact}}
 
 
+
+/* quick entry on the OR tab */
+.jump{position:sticky;top:var(--hh,0px);z-index:15;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0;margin-bottom:4px;background:var(--bg)}
+.jump button{min-height:38px;padding-block:4px}
+#msg{top:var(--hh,0px);z-index:16} /* errors used to sit hidden behind the sticky header */
+[id^=j-]{scroll-margin-top:calc(var(--hh,0px) + 56px)}
+.person{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.person .who{display:flex;align-items:flex-end;gap:8px;margin-bottom:8px}.who label{flex:1}.who select{font-weight:600}
+.person fieldset{margin-bottom:8px}
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pf>label:first-child:not(:has(+label)){grid-column:1/-1}
+.time{display:flex;align-items:flex-end;gap:4px;min-width:0}.time label{flex:1}.time input{width:100%;min-width:0}
+.time button{color:var(--g);border-color:var(--g);padding-inline:8px;font-size:13px;white-space:nowrap}
+.chips button{border-radius:99px;border-style:dashed;border-color:var(--g);color:var(--g)}
+.chips select{border-radius:99px;border-style:dashed}
+.confirm{background:var(--bad-bg);border:1.5px solid var(--bad);border-radius:12px;padding:10px;margin-top:8px}
+.confirm .row{margin-top:8px}.confirm .yes{background:var(--bad);border-color:var(--bad);color:var(--card)}
