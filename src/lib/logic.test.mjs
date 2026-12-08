@@ -80,3 +80,23 @@ test('splitting grafts keeps the hair count', () => {
   assert.deepEqual(splitDelta(types, 30, 30, [2, 1]), { 30: -30, 20: 30, 10: 30 });
   for (const t of types) for (const parts of splits(t.h)) assert.equal(Object.entries(splitDelta(types, t.id, 7, parts)).reduce((a, [id, v]) => a + (id / 10) * v, 0), 0);
 });
+
+const crewCase = (rows, img = []) => ({ or: { p: [rows], g: {}, q: {} }, dr: { img }, log: [] });
+const row = (n, qty = '') => ({ n, qty, s: '', e: '' });
+
+test('a count never moves to another person when rows are removed and added elsewhere', () => {
+  const base = crewCase([row('x'), row('y')]);
+  const { doc, clash } = mergeCase(base, crewCase([row('x'), row('y', '500')]), crewCase([row('y'), row('z')]), false);
+  assert.deepEqual(doc.or.p[0], [row('y', '500'), row('z')]);
+  assert.deepEqual(clash, []);
+});
+
+test('two people adding the same person keep both sets of numbers', () => {
+  const { doc } = mergeCase(crewCase([]), crewCase([row('x', '5')]), crewCase([{ ...row('x'), s: '09:00' }]), false);
+  assert.deepEqual(doc.or.p[0], [{ n: 'x', qty: '5', s: '09:00', e: '' }]);
+});
+
+test('deleting one photo while another is uploaded keeps the upload', () => {
+  const a = { id: 'a' }, b = { id: 'b' };
+  assert.deepEqual(mergeCase(crewCase([], [a]), crewCase([], [a, b]), crewCase([], []), true).doc.dr.img, [b]);
+});

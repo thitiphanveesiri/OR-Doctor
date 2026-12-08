@@ -78,4 +78,4 @@ export function newCase(u, inc, validDoctorIds) {
 }
 
 export const validCore = (d) =>
-  d && typeof d === 'object' && /^\d{5}-\d-\d{6}$/.test(d.hn) && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && typeof d.owner === 'string' && JSON.stringify(d).length < 300_000;
+  d && typeof d === 'object' && Array.isArray(d.team) && !!d.dr && Array.isArray(d.or?.p) && d.or.p.every(Array.isArray) && !!d.or.g && /^\d{5}-\d-\d{6}$/.test(d.hn) && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && typeof d.owner === 'string' && JSON.stringify(d).length < 1_000_000;
