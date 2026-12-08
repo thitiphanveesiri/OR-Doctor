@@ -101,7 +101,16 @@ Object.assign(globalThis, (() => {
     return out;
   }
 
+  // every way to cut an h-hair graft into smaller ones: 3 -> [2,1], [1,1,1]
+  const splits = (h, max = h - 1) => (h ? Array.from({ length: Math.min(max, h) }, (_, i) => Math.min(max, h) - i).flatMap((p) => splits(h - p, p).map((rest) => [p, ...rest])) : [[]]);
+  // change per graft type when n grafts of type `from` are cut into `parts`; the hair count stays the same
+  const splitDelta = (types, from, n, parts) => parts.reduce((d, p) => {
+    const id = types.find((t) => t.h === p).id;
+    d[id] = (d[id] || 0) + n;
+    return d;
+  }, { [from]: -n });
+
   const punchOk = (v) => /^\d{1,2}(\.\d{1,2})?$/.test(v) && +v > 0;
 
-  return { okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk };
+  return { okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta };
 })());
