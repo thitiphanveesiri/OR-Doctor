@@ -1,11 +1,19 @@
 import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
-import { encJson, hnHash } from '@/lib/crypto';
+import { encJson, decJson, hnHash } from '@/lib/crypto';
 import { newCase, validCore } from '@/lib/rbac';
 import { listCases, pollMark } from '@/lib/cases';
 
-export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, _c, user) => {
+// The administrator picks test cases to delete from this list. It carries no patient data.
+// shortcut: decrypts every case on each load, page it if the table reaches thousands.
+const adminList = async () => (await sql`SELECT id, owner, doc FROM cases ORDER BY id DESC`).map((r) => {
+  const d = decJson(r.doc);
+  return { id: r.id, owner: r.owner, date: d.date, created: d.created, by: String(d.log?.[0] || '').split(' · ')[1] || '', state: d.void ? 'ยกเลิกแล้ว' : d.final ? 'ปิดรายงานแล้ว' : 'ยังไม่ปิด' };
+});
+
+export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req, _c, user) => {
+  if (user.role === 'ad') return json({ list: await adminList() });
   const since = new Date(new URL(req.url).searchParams.get('since') || NaN);
   const at = await pollMark();
   const cases = await listCases(user, Number.isNaN(since.getTime()) ? null : since);
