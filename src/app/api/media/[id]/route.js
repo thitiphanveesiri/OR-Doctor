@@ -3,11 +3,9 @@ import { guard, fail, json } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { decrypt } from '@/lib/crypto';
 import { parseRange } from '@/lib/range';
-import { open, trash } from '@/lib/drive';
+import { open, trash, driveId } from '@/lib/drive';
 import { editableCase } from '@/lib/cases';
 
-// A row whose bytes start with "DRIVE:" holds the Drive file id instead of the file itself. shortcut: marker instead of a column, to avoid a database migration; add a column when migrations are approved.
-const driveId = (buf) => (buf.subarray(0, 6).toString() === 'DRIVE:' ? buf.subarray(6).toString() : null);
 
 const UUID = /^[0-9a-f-]{36}$/;
 const find = async (id) => (UUID.test(id) ? (await sql`SELECT * FROM media WHERE id = ${id}`)[0] : null);
