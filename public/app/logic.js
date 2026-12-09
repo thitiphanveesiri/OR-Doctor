@@ -132,5 +132,8 @@ Object.assign(globalThis, (() => {
     return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? `${m[3]}-${m[2]}-${m[1]}` : null;
   };
 
-  return { parseD, okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
+  // a typed Buddhist year (2546) becomes the Christian year (2003) that is stored; no real date overlaps the two ranges
+  const beToCe = (text, thisYear = new Date().getFullYear()) => text.replace(/^(\d{2}-\d{2}-)(\d{4})$/, (all, dm, y) => (+y >= 1900 + 543 && +y <= thisYear + 1 + 543 ? dm + (y - 543) : all));
+
+  return { beToCe, parseD, okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
 })());

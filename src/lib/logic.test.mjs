@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../public/app/logic.js';
 
-const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk, splits, splitDelta, parseD } = globalThis;
+const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk, splits, splitDelta, parseD, beToCe } = globalThis;
 const base = () => ({ id: 'C-0001', dr: { holes: '', plant: '' }, or: { bp: '', start: '', sent: '', p: [[], [], []], g: {}, q: {} }, req: [], log: ['a'], edits: [] });
 const edit = (f) => { const d = base(); f(d); return d; };
 
@@ -104,4 +104,10 @@ test('deleting one photo while another is uploaded keeps the upload', () => {
 test('dates: real days only, and no impossible years', () => {
   assert.equal(parseD('09-12-2026', 2026), '2026-12-09');
   for (const bad of ['31-02-2026', '01-20-2222', '09-12-2569', '01-01-1899', '9-12-2026', '']) assert.equal(parseD(bad, 2026), null, bad);
+});
+
+test('Buddhist years are converted, everything else is left alone', () => {
+  assert.equal(beToCe('07-01-2546', 2026), '07-01-2003');
+  assert.equal(parseD(beToCe('29-02-2567', 2026), 2026), '2024-02-29');
+  for (const same of ['07-01-2003', '07-01-254', '01-01-2442', '01-01-2571', '01-20-2222']) assert.equal(beToCe(same, 2026), same);
 });
