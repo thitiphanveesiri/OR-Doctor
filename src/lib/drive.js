@@ -57,3 +57,6 @@ export async function open(id, range) {
 export async function trash(id) {
   await call(`${API}/files/${encodeURIComponent(id)}?supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
 }
+
+// A media row whose bytes start with "DRIVE:" holds the Drive file id instead of the file itself. shortcut: marker instead of a column, to avoid a database migration; add a column when migrations are approved.
+export const driveId = (buf) => (buf.subarray(0, 6).toString() === 'DRIVE:' ? buf.subarray(6).toString() : null);

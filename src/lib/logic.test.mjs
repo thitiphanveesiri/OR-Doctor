@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../public/app/logic.js';
 
-const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk, splits, splitDelta } = globalThis;
+const { mergeCase, crewBad, okSpan, graftTotals, adjusted, punchOk, splits, splitDelta, parseD } = globalThis;
 const base = () => ({ id: 'C-0001', dr: { holes: '', plant: '' }, or: { bp: '', start: '', sent: '', p: [[], [], []], g: {}, q: {} }, req: [], log: ['a'], edits: [] });
 const edit = (f) => { const d = base(); f(d); return d; };
 
@@ -99,4 +99,9 @@ test('two people adding the same person keep both sets of numbers', () => {
 test('deleting one photo while another is uploaded keeps the upload', () => {
   const a = { id: 'a' }, b = { id: 'b' };
   assert.deepEqual(mergeCase(crewCase([], [a]), crewCase([], [a, b]), crewCase([], []), true).doc.dr.img, [b]);
+});
+
+test('dates: real days only, and no impossible years', () => {
+  assert.equal(parseD('09-12-2026', 2026), '2026-12-09');
+  for (const bad of ['31-02-2026', '01-20-2222', '09-12-2569', '01-01-1899', '9-12-2026', '']) assert.equal(parseD(bad, 2026), null, bad);
 });

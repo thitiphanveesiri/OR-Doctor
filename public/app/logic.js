@@ -124,5 +124,13 @@ Object.assign(globalThis, (() => {
 
   const punchOk = (v) => /^\d{1,2}(\.\d{1,2})?$/.test(v) && +v > 0;
 
-  return { okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
+  // "dd-mm-yyyy" -> "yyyy-mm-dd", or null. Year is limited so a slip (222200) or a Buddhist year (2569) is refused
+  const parseD = (text, thisYear = new Date().getFullYear()) => {
+    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(text);
+    if (!m || +m[3] < 1900 || +m[3] > thisYear + 1) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? `${m[3]}-${m[2]}-${m[1]}` : null;
+  };
+
+  return { parseD, okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
 })());

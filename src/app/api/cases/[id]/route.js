@@ -1,8 +1,9 @@
 import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
-import { decJson, encJson, hnHash } from '@/lib/crypto';
+import { decJson, encJson, hnHash, decrypt } from '@/lib/crypto';
 import { canRead, applyWrite, validCore } from '@/lib/rbac';
+import { trash, driveId } from '@/lib/drive';
 
 export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   const b = await req.json().catch(() => ({}));
@@ -24,4 +25,17 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
     if (e.code === '23505') return fail(409, 'มีเคสอื่นใช้ HN และวันทำหัตถการนี้แล้ว');
     throw e;
   }
+});
+
+// Permanent removal of a test case, administrator only. Real cases are cancelled ("void"), which keeps their history.
+export const DELETE = guard(['ad'], async (_req, { params }, user) => {
+  const drive = await sql.begin(async (tx) => {
+    const files = await tx`DELETE FROM media WHERE case_id = ${params.id} RETURNING data`;
+    const gone = await tx`DELETE FROM cases WHERE id = ${params.id} RETURNING id`;
+    return gone.length ? files.map((f) => driveId(decrypt(f.data))).filter(Boolean) : null;
+  });
+  if (!drive) return fail(404, 'ไม่พบเคส');
+  for (const id of drive) await trash(id).catch((e) => console.error('drive trash failed', e));
+  await audit(user, 'case.delete', params.id);
+  return json({ ok: true });
 });
