@@ -3,14 +3,14 @@ import { useState } from 'react';
 import ThemeToggle from '../ThemeToggle';
 
 export default function Login() {
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState(false);
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState(false), [need2, setNeed2] = useState(false);
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('');
     const f = new FormData(e.target);
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: f.get('u'), password: f.get('p') }) });
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: f.get('u'), password: f.get('p'), code: f.get('c') || '' }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) location.href = '/';
-    else { setErr(j.error || 'เข้าสู่ระบบไม่สำเร็จ'); setBusy(false); }
+    else { if (j.need2fa) setNeed2(true); setErr(j.error || (j.need2fa ? 'ใส่รหัส 6 หลักจากแอป Authenticator' : 'เข้าสู่ระบบไม่สำเร็จ')); setBusy(false); }
   }
   return (
     <>
@@ -30,6 +30,7 @@ export default function Login() {
           </svg>
         </button>
       </div>
+      {need2 && <><label htmlFor="c">รหัส 6 หลัก (Authenticator)</label><input id="c" name="c" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus required /></>}
       <p className="err" role="alert">{err}</p>
       <button className="go" disabled={busy}>{busy ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}</button>
       <p className="mut">ระบบนี้มีข้อมูลสุขภาพ การเข้าใช้ทุกครั้งถูกบันทึก</p>

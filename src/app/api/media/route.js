@@ -7,7 +7,7 @@ import { editableCase } from '@/lib/cases';
 
 const MAX = 4 * 1024 * 1024; // Vercel request bodies are limited to ~4.5 MB; the browser shrinks images first. Videos are not shrunk, so a clip must fit in 4 MB
 const MAX_VIDEOS = 3;
-export const POST = guard(['doctor', 'or'], async (req, _c, user) => {
+export const POST = guard(['doctor'], async (req, _c, user) => {
   const caseId = new URL(req.url).searchParams.get('case') || '';
   const c = await editableCase(user, caseId);
   if (!c) return fail(404, 'ไม่พบเคส');

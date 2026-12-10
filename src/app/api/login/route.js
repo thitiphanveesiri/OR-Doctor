@@ -1,5 +1,6 @@
 import { sql } from '@/lib/db';
 import { json, fail, sameOrigin } from '@/lib/api';
+import { totpSecret, checkCode } from '@/lib/totp';
 import { checkPassword, createSession, audit, clientIp, DUMMY_HASH } from '@/lib/auth';
 
 export async function POST(req) {
@@ -31,7 +32,18 @@ async function login(req) {
     await audit(null, 'login.fail', null, username);
     return fail(401, 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
   }
+  const tfa = await totpSecret(u.id);
+  if (tfa) { // password is right, now the 6-digit code
+    const code = String(b.code || '').trim();
+    if (!code) return json({ need2fa: true }, 401);
+    if (!checkCode(tfa, code)) {
+      await sql`UPDATE users SET failed = failed + 1, locked_until = CASE WHEN failed + 1 >= 5 THEN now() + interval '15 minutes' ELSE locked_until END WHERE id = ${u.id}`;
+      await audit(null, 'login.fail', null, username + ' (รหัส 2 ขั้น)');
+      return json({ need2fa: true, error: 'รหัส 6 หลักไม่ถูกต้อง' }, 401);
+    }
+  }
   await sql`UPDATE users SET failed = 0, locked_until = NULL, last_login = now() WHERE id = ${u.id}`;
+  await sql`DELETE FROM audit_log WHERE at < now() - interval '2 years'`; // keep two years of history
   await sql`DELETE FROM sessions WHERE user_id = ${u.id} AND last_seen < now() - interval '1 day'`;
   await createSession(u.id);
   await audit(u, 'login.ok');

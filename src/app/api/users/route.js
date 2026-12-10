@@ -12,7 +12,7 @@ const body = z.object({
   password: z.string().max(200),
 });
 
-export const GET = guard(['ad'], async () => json({ users: await sql`SELECT id, username, name, role, doctor_id, staff_name, active, must_change, last_login FROM users ORDER BY created_at` }));
+export const GET = guard(['ad'], async () => json({ users: await sql`SELECT id, username, name, role, doctor_id, staff_name, active, must_change, last_login, EXISTS (SELECT 1 FROM master m WHERE m.key = 'totp_' || users.id::text) AS tfa FROM users ORDER BY created_at` }));
 
 export const POST = guard(['ad'], async (req, _c, user) => {
   const p = body.safeParse(await req.json().catch(() => ({})));
