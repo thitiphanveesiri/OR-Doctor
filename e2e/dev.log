@@ -1,0 +1,43 @@
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3123
+   - Network:      http://192.0.2.2:3123
+
+ ✓ Starting...
+ ✓ Ready in 1162ms
+ ✓ Compiled /middleware in 290ms (115 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1012ms (548 modules)
+ GET /login 200 in 1366ms
+ GET /login 200 in 107ms
+ ○ Compiling /api/login ...
+ ✓ Compiled /api/login in 604ms (593 modules)
+ POST /api/login 200 in 1495ms
+ ✓ Compiled / in 281ms (614 modules)
+ GET / 200 in 907ms
+ ○ Compiling /api/master ...
+ ✓ Compiled /api/master in 613ms (630 modules)
+ GET /api/cases 200 in 1096ms
+ GET /api/users 200 in 1116ms
+ PUT /api/master 200 in 965ms
+ POST /api/users 200 in 387ms
+ POST /api/users 200 in 382ms
+ POST /api/users 200 in 370ms
+ POST /api/users 200 in 371ms
+ POST /api/users 200 in 369ms
+ GET /login 200 in 155ms
+ POST /api/login 200 in 383ms
+ GET / 200 in 104ms
+ GET /login 200 in 53ms
+ POST /api/login 200 in 370ms
+ GET / 200 in 47ms
+ GET / 200 in 68ms
+ GET /api/users 200 in 17ms
+ GET /api/cases 200 in 19ms
+ PUT /api/master 200 in 28ms
+ GET /api/users 200 in 10ms
+ GET / 200 in 96ms
+ POST /api/cases 200 in 21ms
+ ✓ Compiled /api/cases/[id] in 257ms (632 modules)
+ PUT /api/cases/C-0001 200 in 1571ms
+ GET / 200 in 103ms
+[?25h

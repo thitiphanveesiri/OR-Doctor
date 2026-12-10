@@ -12,6 +12,16 @@ export async function listCases(user, since, all = false) {
   return rows.map((r) => ({ v: r.version, doc: { ...decJson(r.doc), id: r.id, owner: r.owner } })).filter((c) => canRead(user, c.doc)).map((c) => ({ v: c.v, doc: scrub(user, c.doc) }));
 }
 
+// Techniques typed on a case join a shared suggestion list (master 'techs'), so the next doctor finds them in the box.
+export async function addTech(proc) {
+  const v = typeof proc === 'string' ? proc.trim().slice(0, 120) : '';
+  if (!v) return;
+  const [r] = await sql`SELECT value FROM master WHERE key = 'techs'`;
+  const list = r?.value || [];
+  if (list.length >= 300 || list.some((t) => t.toLowerCase() === v.toLowerCase())) return;
+  await sql`INSERT INTO master (key, value) VALUES ('techs', ${sql.json([...list, v])}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+}
+
 export async function getMaster() {
   const rows = await sql`SELECT key, value FROM master`;
   const m = Object.fromEntries(rows.filter((r) => !r.key.startsWith('totp_')).map((r) => [r.key, r.value]));

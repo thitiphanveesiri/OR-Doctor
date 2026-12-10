@@ -4,6 +4,7 @@ import { audit } from '@/lib/auth';
 import { decJson, encJson, hnHash, decrypt } from '@/lib/crypto';
 import { canRead, applyWrite, validCore, scrub } from '@/lib/rbac';
 import { trash, driveId } from '@/lib/drive';
+import { addTech } from '@/lib/cases';
 
 export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   const b = await req.json().catch(() => ({}));
@@ -21,6 +22,7 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
                         is_void = ${!!next.void}, updated_at = now(), updated_by = ${user.username}
                         WHERE id = ${row.id} AND version = ${b.v} RETURNING version`;
     if (!r.length) return conflict();
+    if (next.proc !== old.proc) await addTech(next.proc);
     await audit(user, next.void && !old.void ? 'case.void' : next.final && !old.final ? 'case.finalize' : 'case.update', row.id);
     return json({ v: r[0].version, doc: scrub(user, next) });
   } catch (e) {

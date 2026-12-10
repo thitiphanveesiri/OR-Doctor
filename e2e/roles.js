@@ -41,7 +41,7 @@ const U = 'http://localhost:3123';
   assert.ok(c1, 'doctor creates a case with a procedure'); console.log('doctor creates; OR cannot');
   assert.ok(await doc.evaluate(() => cur.proc === 'ปลูกผม FUE 2,000 กราฟต์'));
   assert.match(await doc.textContent('#app h2'), /ปลูกผม FUE 2,000 กราฟต์/); console.log('procedure shown after age in the case header');
-  await doc.evaluate(() => { tab = 'rep'; render(); }); assert.match(await doc.textContent('#app'), /หัตถการที่ทำ/); assert.equal(await doc.locator('[data-a=print]').count(), 0); console.log('procedure in patient info, no PDF buttons');
+  await doc.evaluate(() => { tab = 'rep'; render(); }); assert.match(await doc.textContent('#app'), /เทคนิคปลูกผม/); assert.equal(await doc.locator('[data-a=print]').count(), 0); console.log('procedure in patient info, no PDF buttons');
   await doc2.reload(); const c2 = await fillCase(doc2, '222222222222', 'กบ', '');
   assert.ok(await doc2.evaluate(() => !('proc' in cur)), 'procedure is optional');
 
