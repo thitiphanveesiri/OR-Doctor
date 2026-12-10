@@ -8,7 +8,7 @@ import { sniff } from '@/lib/sniff';
 import { editableCase } from '@/lib/cases';
 
 // Step 2: the browser says "uploaded". Never trust that: check in Drive that the file is in this case's folder and really is an image or video.
-export const POST = guard(['doctor', 'or'], async (req, _c, user) => {
+export const POST = guard(['doctor'], async (req, _c, user) => {
   if (!driveOn()) return fail(503, 'ยังไม่ได้เปิดใช้ Google Drive');
   const { caseId, fileId, name } = await req.json();
   const c = await editableCase(user, caseId);

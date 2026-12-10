@@ -4,7 +4,7 @@ import { driveOn, caseFolder, startUpload } from '@/lib/drive';
 import { TYPES, room } from '@/lib/media';
 
 // Step 1: the doctor asks to upload; we check the case and limits, then hand back a one-time Google address.
-export const POST = guard(['doctor', 'or'], async (req, _c, user) => {
+export const POST = guard(['doctor'], async (req, _c, user) => {
   if (!driveOn()) return fail(503, 'ยังไม่ได้เปิดใช้ Google Drive');
   const { caseId, name, type, size } = await req.json();
   const c = await editableCase(user, caseId);

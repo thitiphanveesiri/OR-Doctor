@@ -4,7 +4,8 @@ import { audit } from '@/lib/auth';
 import { decrypt } from '@/lib/crypto';
 import { parseRange } from '@/lib/range';
 import { open, trash, driveId } from '@/lib/drive';
-import { editableCase } from '@/lib/cases';
+import { editableCase, caseDoc } from '@/lib/cases';
+import { canRead } from '@/lib/rbac';
 
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -12,7 +13,8 @@ const find = async (id) => (UUID.test(id) ? (await sql`SELECT * FROM media WHERE
 
 export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, { params }, user) => {
   const m = await find(params.id);
-  if (!m) return fail(404, 'ไม่พบไฟล์');
+  const c = m && (await caseDoc(m.case_id));
+  if (!c || user.role === 'or' || !canRead(user, c)) return fail(404, 'ไม่พบไฟล์'); // photos belong to the doctor record
   await audit(user, 'media.view', m.case_id);
   const buf = decrypt(m.data), did = driveId(buf);
   if (did) {
@@ -29,7 +31,7 @@ export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, { par
   return new Response(buf, { headers: h });
 });
 
-export const DELETE = guard(['doctor', 'or'], async (_req, { params }, user) => {
+export const DELETE = guard(['doctor'], async (_req, { params }, user) => {
   const m = await find(params.id);
   if (!m || !(await editableCase(user, m.case_id))) return fail(404, 'ไม่พบไฟล์');
   const did = driveId(decrypt(m.data));

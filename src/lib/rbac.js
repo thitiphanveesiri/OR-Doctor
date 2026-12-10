@@ -2,18 +2,26 @@ const httpError = (status, message) => Object.assign(new Error(message), { statu
 
 // What each role may see and write. Enforced here on the server; the browser UI only mirrors it.
 export const emptyDr = () => ({ holes: '', got: '', plant: '', comment: '', comp: 'ไม่มี', compText: '', img: [], vid: [], sent: '' });
-const CASE_FIELDS = ['hn', 'names', 'name', 'dob', 'date', 'age', 'lead', 'team', 'void', 'sale'];
+const CASE_FIELDS = ['hn', 'names', 'name', 'dob', 'date', 'age', 'lead', 'team', 'void', 'sale', 'proc'];
 const MEDIA_URL = /^\/api\/media\/[0-9a-f-]{36}$/;
 
 // COO / CEO (and the older generic 'ex' role) share the same executive rights: read-only access to every case and the dashboard.
 export const EXEC_ROLES = ['ex', 'coo', 'ceo'];
 export const isExec = (u) => EXEC_ROLES.includes(u.role);
 
-// Every clinical user reads every case. Filling needs to be the owner doctor, the team lead or in the case team.
-export const canRead = (u) => isExec(u) || u.role === 'or' || u.role === 'doctor';
+// Who sees what. A doctor sees own cases; the chief doctor (a doctor flagged in the admin list) sees and edits every case;
+// OR staff see only the cases they are in, and only the OR form. Executives read all.
+export const isChief = (u) => u.role === 'doctor' && !!u.chief;
+const inTeam = (u, doc) => !!u.person && (!!doc.team?.includes(u.person) || doc.lead === u.person);
 export const isOwner = (u, doc) => u.role === 'doctor' && doc.owner === u.doctor_id;
-export const isMember = (u, doc) => (u.role === 'doctor' || u.role === 'or') && (isOwner(u, doc) || (!!u.person && (!!doc.team?.includes(u.person) || doc.lead === u.person)));
-export const canEdit = (u, doc) => !doc.void && isMember(u, doc) && (isOwner(u, doc) || !doc.final);
+export const canRead = (u, doc) => isExec(u) || isChief(u) || isOwner(u, doc) || (u.role === 'or' && inTeam(u, doc));
+// the doctor side: both forms, the case details, files. Owner or chief.
+export const canWriteDoctor = (u, doc) => !doc.void && (isOwner(u, doc) || isChief(u));
+// OR staff fill the OR form of their own cases until they submit it; after that only the doctor side can change anything
+export const canEdit = (u, doc) => canWriteDoctor(u, doc) || (!doc.void && u.role === 'or' && inTeam(u, doc) && !doc.or?.sent && !doc.final);
+
+// What an OR user may receive: no doctor form, doctor edit history, revisions or LINE log
+export const scrub = (u, doc) => (u.role === 'or' ? { ...doc, dr: { ...emptyDr(), sent: doc.dr?.sent || '' }, edits: [], rev: [], line: [] } : doc);
 
 const validAdj = (a) => typeof a?.why === 'string' && !!a.g && Object.values(a.g).every((r) => Array.isArray(r) && r.every((v) => v === null || Number.isInteger(v)));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -32,26 +40,25 @@ function clean(doc) {
 // Returns the new stored document, or throws 403/409. `old` is the full stored doc.
 export function applyWrite(u, old, inc) {
   if (old.void) throw httpError(409, 'เคสนี้ถูกยกเลิกแล้ว');
-  if (!isMember(u, old)) throw httpError(403, 'กรอกได้เฉพาะเคสที่คุณอยู่ในทีม');
+  const doctorSide = canWriteDoctor(u, old);
+  if (!doctorSide && !(u.role === 'or' && inTeam(u, old))) throw httpError(403, 'ไม่มีสิทธิ์แก้เคสนี้');
   const out = structuredClone(old);
-  if (isOwner(u, old)) {
-    for (const k of Object.keys(inc)) if (!['id', 'owner', 'created', 'log', 'edits', 'req', 'line', 'adj'].includes(k)) out[k] = inc[k];
-    out.req = Array.isArray(inc.req) ? inc.req : old.req; // owner marks requests done
+  if (doctorSide) {
+    const own = isOwner(u, old); // signing, closing and reopening stay with the owner doctor
+    const skip = ['id', 'owner', 'created', 'log', 'edits', 'req', 'line', 'adj', ...(own ? [] : ['sign', 'final', 'rev'])];
+    for (const k of Object.keys(inc)) if (!skip.includes(k)) out[k] = inc[k];
+    out.req = Array.isArray(inc.req) ? inc.req : old.req; // the doctor marks requests done
     out.line = inc.line ?? old.line;
-    if (!inc.sign) delete out.sign; // an edit after signing removes the signature
+    if (own ? !inc.sign : ['or', 'dr', ...CASE_FIELDS].some((k) => !same(out[k], old[k]))) delete out.sign; // an edit after signing removes the signature
   } else {
     if (old.final) throw httpError(403, 'รายงานปิดแล้ว');
+    const oldReq = old.req || [], incReq = Array.isArray(inc.req) ? inc.req : [];
+    if (!same(incReq.slice(0, oldReq.length), oldReq)) throw httpError(403, 'ไม่มีสิทธิ์แก้การแจ้งเดิม');
+    out.req = oldReq.concat(incReq.slice(oldReq.length).map((r) => ({ ...r, done: '' }))); // asking the doctor for a fix is all OR may do after submitting
     if (!old.or?.sent) out.or = inc.or;
-    // only the owner submits the doctor record; only a doctor account enters the plant count
-    out.dr = { ...old.dr, ...inc.dr, sent: old.dr?.sent || '', plant: u.role === 'doctor' ? inc.dr?.plant ?? old.dr?.plant : old.dr?.plant };
-    if (u.role === 'or') {
-      const oldReq = old.req || [], incReq = Array.isArray(inc.req) ? inc.req : [];
-      if (!same(incReq.slice(0, oldReq.length), oldReq)) throw httpError(403, 'ไม่มีสิทธิ์แก้การแจ้งเดิม');
-      out.req = oldReq.concat(incReq.slice(oldReq.length).map((r) => ({ ...r, done: '' })));
-    }
-    if (u.person === old.lead) for (const k of CASE_FIELDS) if (k in inc) out[k] = inc[k];
-    // the doctor signed different data (signing itself stays with the owner)
-    if (['or', 'dr', ...CASE_FIELDS].some((k) => !same(out[k], old[k]))) delete out.sign;
+    if (old.or?.sent) inc = { ...inc, adj: old.adj };
+    inc = { ...inc, edits: old.edits }; // OR never receives the edit history, so it cannot send it back
+    if (!same(out.or, old.or)) delete out.sign;
   }
   if (old.adj || inc.adj) { // graft adjustments: add only, never rewrite
     out.adj = appendOnly(old.adj || [], inc.adj ?? old.adj, 'การปรับกราฟต์');
@@ -64,12 +71,11 @@ export function applyWrite(u, old, inc) {
   return clean(out);
 }
 
-// New cases: the server fixes owner and strips fields the creator may not set.
-export function newCase(u, inc, validDoctorIds) {
+// New cases: only a doctor creates one. The server fixes the owner and strips fields the creator may not set.
+export function newCase(u, inc) {
+  if (u.role !== 'doctor') throw httpError(403, 'แพทย์เท่านั้นที่สร้างเคสได้');
   const d = structuredClone(inc);
-  if (u.role === 'doctor') d.owner = u.doctor_id;
-  else if (u.role === 'or') { if (!validDoctorIds.includes(d.owner)) throw httpError(400, 'ไม่พบแพทย์ผู้ดูแลเคส'); d.dr = emptyDr(); }
-  else throw httpError(403, 'ไม่มีสิทธิ์');
+  d.owner = u.doctor_id;
   d.dr = { ...emptyDr(), ...d.dr, img: [], vid: [], sent: '' };
   d.or = { ...(d.or || {}), sent: '' };
   Object.assign(d, { final: '', req: [], rev: [], edits: [], log: Array.isArray(d.log) ? d.log.slice(0, 1) : [] });

@@ -20,10 +20,9 @@ export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req,
   return json({ cases, at });
 });
 
-export const POST = guard(['doctor', 'or'], async (req, _c, user) => {
+export const POST = guard(['doctor'], async (req, _c, user) => {
   const b = await req.json().catch(() => ({}));
-  const [{ value: doctors }] = await sql`SELECT value FROM master WHERE key = 'doctors'`;
-  const doc = validCore(b.doc) ? newCase(user, b.doc, doctors.filter((d) => d.on).map((d) => d.id)) : null;
+  const doc = validCore(b.doc) ? newCase(user, b.doc) : null;
   if (!doc) return fail(400, 'ข้อมูลไม่ถูกต้อง');
   const [{ n }] = await sql`SELECT nextval('case_seq')::int AS n`;
   doc.id = 'C-' + String(n).padStart(4, '0');
