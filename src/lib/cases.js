@@ -6,14 +6,15 @@ import { withHairCounts } from './types';
 // Taken before reading, minus a minute, so a save committing at the same moment is picked up by the next poll
 export const pollMark = async () => (await sql`SELECT now() - interval '1 minute' AS at`)[0].at.toISOString();
 
-export async function listCases(user, since) {
-  const rows = user.role === 'ad' ? [] : await sql`SELECT id, owner, version, doc FROM cases ${since ? sql`WHERE updated_at > ${since}` : sql``} ORDER BY case_date DESC, id DESC`;
+// Opening the app loads only the last 90 days; `all` asks for everything (the "older cases" button).
+export async function listCases(user, since, all = false) {
+  const rows = user.role === 'ad' ? [] : await sql`SELECT id, owner, version, doc FROM cases ${since ? sql`WHERE updated_at > ${since}` : all ? sql`` : sql`WHERE case_date >= current_date - 90`} ORDER BY case_date DESC, id DESC`;
   return rows.map((r) => ({ v: r.version, doc: { ...decJson(r.doc), id: r.id, owner: r.owner } })).filter((c) => canRead(user, c.doc)).map((c) => ({ v: c.v, doc: scrub(user, c.doc) }));
 }
 
 export async function getMaster() {
   const rows = await sql`SELECT key, value FROM master`;
-  const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const m = Object.fromEntries(rows.filter((r) => !r.key.startsWith('totp_')).map((r) => [r.key, r.value]));
   return { ...m, types: withHairCounts(m.types) };
 }
 

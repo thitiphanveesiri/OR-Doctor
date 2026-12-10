@@ -1,6 +1,7 @@
 import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit, hashPassword, passwordProblem } from '@/lib/auth';
+import { totpOn, totpOff } from '@/lib/totp';
 
 const UUID = /^[0-9a-f-]{36}$/;
 export const PATCH = guard(['ad'], async (req, { params }, user) => {
@@ -15,6 +16,12 @@ export const PATCH = guard(['ad'], async (req, { params }, user) => {
     await sql`DELETE FROM sessions WHERE user_id = ${params.id} AND ${params.id !== user.id}`;
     await audit(user, 'user.setpw', null, t.username);
     return json({ ok: true });
+  }
+  if (b.action === 'tfa') { // turn 2-step login on (returns the secret once, to type into an authenticator app) or off
+    if (!b.value) { await totpOff(params.id); await audit(user, 'user.tfa.off', null, t.username); return json({ ok: true }); }
+    const secret = await totpOn(params.id);
+    await audit(user, 'user.tfa.on', null, t.username);
+    return json({ ok: true, secret, uri: `otpauth://totp/BEQ%20D%26R:${encodeURIComponent(t.username)}?secret=${secret}&issuer=BEQ%20D%26R` });
   }
   if (params.id === user.id) return fail(400, 'ปิดบัญชีตัวเองไม่ได้');
   if (b.action === 'active') {

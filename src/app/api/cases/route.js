@@ -16,7 +16,7 @@ export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req,
   if (user.role === 'ad') return json({ list: await adminList() });
   const since = new Date(new URL(req.url).searchParams.get('since') || NaN);
   const at = await pollMark();
-  const cases = await listCases(user, Number.isNaN(since.getTime()) ? null : since);
+  const cases = await listCases(user, Number.isNaN(since.getTime()) ? null : since, new URL(req.url).searchParams.get('all') === '1');
   return json({ cases, at });
 });
 

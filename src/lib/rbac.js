@@ -38,7 +38,7 @@ function clean(doc) {
 }
 
 // Returns the new stored document, or throws 403/409. `old` is the full stored doc.
-export function applyWrite(u, old, inc) {
+export function applyWrite(u, old, inc, posOf = {}) {
   if (old.void) throw httpError(409, 'เคสนี้ถูกยกเลิกแล้ว');
   const doctorSide = canWriteDoctor(u, old);
   if (!doctorSide && !(u.role === 'or' && inTeam(u, old))) throw httpError(403, 'ไม่มีสิทธิ์แก้เคสนี้');
@@ -68,6 +68,10 @@ export function applyWrite(u, old, inc) {
   out.log = appendOnly(old.log || [], inc.log, 'ประวัติ');
   out.edits = appendOnly(old.edits || [], inc.edits, 'ประวัติการแก้ไข');
   out.id = old.id; out.owner = old.owner;
+  // someone newly put on a position must be allowed to do it (names not in posOf, or with no list, may do any)
+  out.or?.p?.forEach((list, i) => list.forEach((r) => {
+    if (!old.or?.p?.[i]?.some((x) => x.n === r.n) && posOf[r.n] && !posOf[r.n].includes(i)) throw httpError(403, `${r.n} ไม่ได้รับสิทธิ์ทำตำแหน่งนี้`);
+  }));
   return clean(out);
 }
 
@@ -84,4 +88,4 @@ export function newCase(u, inc) {
 }
 
 export const validCore = (d) =>
-  d && typeof d === 'object' && Array.isArray(d.team) && !!d.dr && Array.isArray(d.or?.p) && d.or.p.every(Array.isArray) && !!d.or.g && /^\d{5}-\d-\d{6}$/.test(d.hn) && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && typeof d.owner === 'string' && JSON.stringify(d).length < 1_000_000;
+  d && typeof d === 'object' && Array.isArray(d.team) && !!d.dr && Array.isArray(d.or?.p) && d.or.p.every(Array.isArray) && !!d.or.g && /^\d{5}-\d-\d{6}$/.test(d.hn) && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && /^\d{4}-\d{2}-\d{2}$/.test(d.dob) && d.dob <= d.date && Array.isArray(d.names) && !!String(d.names[0] ?? '').trim() && !!String(d.names[2] ?? '').trim() && typeof d.owner === 'string' && JSON.stringify(d).length < 1_000_000;

@@ -129,7 +129,8 @@ input.filled{animation:lit .9s ease-out}
 
 
 /* quick entry on the OR tab */
-.jump{position:sticky;top:var(--hh,0px);z-index:15;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0;margin-bottom:4px;background:var(--bg)}
+.jump{position:sticky;top:var(--hh,0px);z-index:15;display:flex;overflow-x:auto;gap:8px;padding:4px 0;margin-bottom:4px;background:var(--bg)}
+.jump button{flex:none;white-space:nowrap}
 .jump button{min-height:38px;padding-block:4px}
 #msg{top:var(--hh,0px);z-index:16} /* errors used to sit hidden behind the sticky header */
 [id^=j-]{scroll-margin-top:calc(var(--hh,0px) + 56px)}
@@ -163,3 +164,6 @@ input.filled{animation:lit .9s ease-out}
 #calpop .cf{display:flex;justify-content:space-between;margin-top:8px}
 #calpop .cf button{min-height:36px;padding:2px 14px}
 @media print{#calpop{display:none!important}}
+
+/* jump bar in the OR form, and finger-sized controls on phones */
+@media (max-width:640px){#app button,#app select,#app input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px}#app .chk{min-height:44px;align-items:center}}
