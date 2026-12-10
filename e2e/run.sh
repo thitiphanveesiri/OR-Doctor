@@ -1,4 +1,4 @@
-cd "$(dirname "$0")/.."; S=$(cd $(dirname $0); pwd)
+S=$(cd "$(dirname "$0")"; pwd); cd "$S/.."
 B=/usr/lib/postgresql/16/bin; D=/var/lib/postgresql/e2e6; mkdir -p $D && chown postgres $D; [ -f $D/PG_VERSION ] || su postgres -c "$B/initdb -D $D -A trust >/dev/null"; su postgres -c "$B/pg_ctl -D $D -o '-p 5499 -k /tmp' -l $D/log start >/dev/null"
 export DATABASE_URL=postgres://postgres@127.0.0.1:5499/postgres APP_SECRET=$(head -c32 /dev/urandom | base64) ADMIN_PASSWORD=test-admin-pw
 (setsid npx next dev -p 3123 > $S/dev.log 2>&1 &); sleep 8
