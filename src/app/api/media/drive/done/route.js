@@ -20,7 +20,7 @@ export const POST = guard(['doctor'], async (req, _c, user) => {
   const mime = b && sniff(b);
   if (!mime) return fail(415, 'ไฟล์ไม่ใช่ภาพหรือวิดีโอที่รองรับ');
   await room(c.id, mime);
-  const mine = await sql`SELECT data FROM media WHERE case_id = ${c.id}`; // at most 20 rows; one Drive file must not be registered twice (deleting one would trash the other)
+  const mine = await sql`SELECT data FROM media WHERE case_id = ${c.id} AND mime <> 'application/x-part'`; // at most 20 rows; one Drive file must not be registered twice (deleting one would trash the other)
   if (mine.some((r) => decrypt(r.data).toString() === 'DRIVE:' + f.id)) return fail(409, 'ไฟล์นี้ถูกเพิ่มแล้ว');
   const [m] = await sql`INSERT INTO media (case_id, name, mime, data) VALUES (${c.id}, ${String(name || 'file').slice(0, 120)}, ${mime}, ${encrypt(Buffer.from('DRIVE:' + f.id))}) RETURNING id`;
   await audit(user, 'media.upload', c.id);
