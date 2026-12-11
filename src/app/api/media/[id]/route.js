@@ -11,7 +11,7 @@ import { canRead } from '@/lib/rbac';
 const UUID = /^[0-9a-f-]{36}$/;
 const find = async (id) => (UUID.test(id) ? (await sql`SELECT * FROM media WHERE id = ${id}`)[0] : null);
 
-export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo'], async (req, { params }, user) => {
+export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req, { params }, user) => {
   const m = await find(params.id);
   const c = m && (await caseDoc(m.case_id));
   if (!c || user.role === 'or' || !canRead(user, c)) return fail(404, 'ไม่พบไฟล์'); // photos belong to the doctor record

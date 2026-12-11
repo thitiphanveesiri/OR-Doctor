@@ -14,7 +14,7 @@ export const isExec = (u) => EXEC_ROLES.includes(u.role);
 export const isChief = (u) => u.role === 'doctor' && !!u.chief;
 const inTeam = (u, doc) => !!u.person && (!!doc.team?.includes(u.person) || doc.lead === u.person);
 export const isOwner = (u, doc) => u.role === 'doctor' && doc.owner === u.doctor_id;
-export const canRead = (u, doc) => isExec(u) || isChief(u) || isOwner(u, doc) || (u.role === 'or' && inTeam(u, doc));
+export const canRead = (u, doc) => isExec(u) || u.role === 'ad' || isChief(u) || isOwner(u, doc) || (u.role === 'or' && inTeam(u, doc));
 // the doctor side: both forms, the case details, files. Owner or chief.
 export const canWriteDoctor = (u, doc) => !doc.void && (isOwner(u, doc) || isChief(u));
 // OR staff fill the OR form of their own cases until they submit it; after that only the doctor side can change anything
