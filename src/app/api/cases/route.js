@@ -3,7 +3,7 @@ import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { encJson, decJson, hnHash } from '@/lib/crypto';
 import { newCase, validCore } from '@/lib/rbac';
-import { listCases, pollMark } from '@/lib/cases';
+import { listCases, pollMark, addTech } from '@/lib/cases';
 
 // The administrator picks test cases to delete from this list. It carries no patient data.
 // shortcut: decrypts every case on each load, page it if the table reaches thousands.
@@ -33,6 +33,7 @@ export const POST = guard(['doctor'], async (req, _c, user) => {
     if (e.code === '23505') return fail(409, 'มีเคสที่ใช้ HN และวันทำหัตถการนี้อยู่แล้ว (อาจเป็นของแพทย์ท่านอื่น)');
     throw e;
   }
+  await addTech(doc.proc);
   await audit(user, 'case.create', doc.id);
   return json({ v: 1, doc });
 });

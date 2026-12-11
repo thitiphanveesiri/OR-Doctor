@@ -1,0 +1,62 @@
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3123
+   - Network:      http://192.0.2.2:3123
+
+ ✓ Starting...
+ ✓ Ready in 1252ms
+ ✓ Compiled /middleware in 299ms (115 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1074ms (548 modules)
+ GET /login 200 in 1439ms
+ GET /login 200 in 292ms
+ ○ Compiling /api/login ...
+ ✓ Compiled /api/login in 556ms (593 modules)
+ POST /api/login 200 in 1469ms
+ ✓ Compiled / in 474ms (614 modules)
+ GET / 200 in 1120ms
+ ○ Compiling /api/master ...
+ ✓ Compiled /api/master in 796ms (630 modules)
+ GET /api/cases 200 in 1285ms
+ GET /api/users 200 in 1301ms
+ PUT /api/master 200 in 1132ms
+ POST /api/users 200 in 382ms
+ POST /api/users 200 in 384ms
+ POST /api/users 200 in 388ms
+ POST /api/users 200 in 384ms
+ POST /api/users 200 in 369ms
+ GET /login 200 in 158ms
+ POST /api/login 200 in 398ms
+ GET / 200 in 86ms
+ GET /login 200 in 60ms
+ POST /api/login 200 in 391ms
+ GET / 200 in 51ms
+ GET / 200 in 54ms
+ GET /api/users 200 in 30ms
+ GET /api/cases 200 in 43ms
+ PUT /api/master 200 in 29ms
+ GET /api/users 200 in 12ms
+ GET / 200 in 57ms
+ POST /api/cases 200 in 32ms
+ ○ Compiling /api/cases/[id] ...
+ ✓ Compiled /api/cases/[id] in 573ms (632 modules)
+ PUT /api/cases/C-0001 200 in 1864ms
+ GET / 200 in 132ms
+ GET / 200 in 71ms
+ GET /api/cases 200 in 52ms
+ GET /api/users 200 in 56ms
+ PUT /api/master 200 in 28ms
+ PUT /api/master 200 in 22ms
+ PUT /api/master 200 in 20ms
+ PUT /api/master 200 in 20ms
+ GET / 200 in 80ms
+ PUT /api/master 403 in 14ms
+ GET / 200 in 62ms
+ GET /api/users 200 in 32ms
+ GET /api/cases 200 in 33ms
+ PUT /api/master 200 in 24ms
+ GET / 200 in 56ms
+ GET / 200 in 85ms
+ GET /api/users 200 in 29ms
+ GET /api/cases 200 in 33ms
+ PUT /api/master 200 in 27ms
+[?25h
