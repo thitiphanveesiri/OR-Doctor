@@ -3,60 +3,121 @@
    - Network:      http://192.0.2.2:3123
 
  ✓ Starting...
- ✓ Ready in 1252ms
- ✓ Compiled /middleware in 299ms (115 modules)
+ ✓ Ready in 1309ms
+ ✓ Compiled /middleware in 368ms (115 modules)
  ○ Compiling /login ...
- ✓ Compiled /login in 1074ms (548 modules)
- GET /login 200 in 1439ms
- GET /login 200 in 292ms
+ ✓ Compiled /login in 1181ms (548 modules)
+ GET /login 200 in 1548ms
+ GET /login 200 in 77ms
  ○ Compiling /api/login ...
- ✓ Compiled /api/login in 556ms (593 modules)
- POST /api/login 200 in 1469ms
- ✓ Compiled / in 474ms (614 modules)
- GET / 200 in 1120ms
+ ✓ Compiled /api/login in 628ms (593 modules)
+ POST /api/login 200 in 1805ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1106ms (614 modules)
+ GET / 200 in 1863ms
  ○ Compiling /api/master ...
- ✓ Compiled /api/master in 796ms (630 modules)
- GET /api/cases 200 in 1285ms
- GET /api/users 200 in 1301ms
- PUT /api/master 200 in 1132ms
- POST /api/users 200 in 382ms
- POST /api/users 200 in 384ms
+ ✓ Compiled /api/master in 804ms (630 modules)
+ GET /api/cases 200 in 1343ms
+ GET /api/users 200 in 1361ms
+ PUT /api/master 200 in 1171ms
+ POST /api/users 200 in 507ms
+ POST /api/users 200 in 472ms
  POST /api/users 200 in 388ms
+ POST /api/users 200 in 390ms
  POST /api/users 200 in 384ms
- POST /api/users 200 in 369ms
- GET /login 200 in 158ms
- POST /api/login 200 in 398ms
- GET / 200 in 86ms
- GET /login 200 in 60ms
- POST /api/login 200 in 391ms
- GET / 200 in 51ms
- GET / 200 in 54ms
- GET /api/users 200 in 30ms
- GET /api/cases 200 in 43ms
- PUT /api/master 200 in 29ms
- GET /api/users 200 in 12ms
+ GET /login 200 in 195ms
+ POST /api/login 200 in 414ms
+ GET / 200 in 99ms
+ GET /login 200 in 76ms
+ POST /api/login 200 in 394ms
+ GET / 200 in 61ms
+ GET / 200 in 67ms
+ GET /api/users 200 in 25ms
+ GET /api/cases 200 in 24ms
+ PUT /api/master 200 in 20ms
  GET / 200 in 57ms
- POST /api/cases 200 in 32ms
+ POST /api/cases 200 in 37ms
  ○ Compiling /api/cases/[id] ...
- ✓ Compiled /api/cases/[id] in 573ms (632 modules)
- PUT /api/cases/C-0001 200 in 1864ms
- GET / 200 in 132ms
- GET / 200 in 71ms
- GET /api/cases 200 in 52ms
- GET /api/users 200 in 56ms
- PUT /api/master 200 in 28ms
- PUT /api/master 200 in 22ms
- PUT /api/master 200 in 20ms
- PUT /api/master 200 in 20ms
- GET / 200 in 80ms
- PUT /api/master 403 in 14ms
- GET / 200 in 62ms
- GET /api/users 200 in 32ms
- GET /api/cases 200 in 33ms
- PUT /api/master 200 in 24ms
- GET / 200 in 56ms
+ ✓ Compiled /api/cases/[id] in 1120ms (632 modules)
+ PUT /api/cases/C-0001 200 in 2446ms
+ GET / 200 in 129ms
+ GET / 200 in 61ms
+ GET /api/users 200 in 54ms
+ GET /api/cases 200 in 51ms
+ ✓ Compiled /api/audit in 294ms (634 modules)
+ GET /api/audit 200 in 768ms
+ GET /api/audit 403 in 14ms
+ GET /login 200 in 94ms
+ GET /login 200 in 51ms
+ POST /api/login 200 in 426ms
+ GET / 200 in 61ms
+ GET /api/users 200 in 25ms
+ GET /api/cases 200 in 31ms
+ PUT /api/master 200 in 26ms
+ POST /api/users 200 in 384ms
+ POST /api/users 200 in 382ms
+ POST /api/users 200 in 372ms
+ POST /api/users 200 in 378ms
+ POST /api/users 200 in 378ms
+ GET /login 200 in 47ms
+ POST /api/login 200 in 395ms
+ GET / 200 in 55ms
+ GET /login 200 in 55ms
+ POST /api/login 200 in 419ms
+ GET / 200 in 67ms
+ GET /login 200 in 75ms
+ POST /api/login 200 in 403ms
+ GET / 200 in 66ms
+ GET /login 200 in 77ms
+ POST /api/login 200 in 381ms
  GET / 200 in 85ms
- GET /api/users 200 in 29ms
- GET /api/cases 200 in 33ms
- PUT /api/master 200 in 27ms
+ GET /login 200 in 60ms
+ POST /api/login 200 in 402ms
+ GET / 200 in 56ms
+ POST /api/cases 403 in 15ms
+ POST /api/cases 200 in 35ms
+ PUT /api/cases/C-0001 200 in 53ms
+ GET / 200 in 62ms
+ POST /api/cases 200 in 29ms
+ PUT /api/cases/C-0002 200 in 29ms
+ GET / 200 in 75ms
+ GET / 200 in 69ms
+ GET / 200 in 77ms
+ GET / 200 in 61ms
+ GET / 200 in 69ms
+ PUT /api/cases/C-0001 400 in 32ms
+ PUT /api/cases/C-0001 400 in 15ms
+ PUT /api/cases/C-0001 200 in 26ms
+ ○ Compiling /api/media ...
+ ✓ Compiled /api/media in 614ms (637 modules)
+ POST /api/media?case=C-0001 200 in 1201ms
+ GET / 200 in 167ms
+ ✓ Compiled /api/media/[id] in 295ms (640 modules)
+ GET /api/media/6aef2573-e4cd-42d8-9233-73b205ed6561 404 in 1587ms
+ GET /api/media/6aef2573-e4cd-42d8-9233-73b205ed6561 404 in 25ms
+ GET /api/media/6aef2573-e4cd-42d8-9233-73b205ed6561 200 in 20ms
+ GET /api/media/6aef2573-e4cd-42d8-9233-73b205ed6561 200 in 34ms
+ POST /api/media?case=C-0001 403 in 19ms
+ PUT /api/cases/C-0001 200 in 59ms
+ PUT /api/cases/C-0001 200 in 33ms
+ PUT /api/cases/C-0001 200 in 65ms
+ GET /api/cases 200 in 27ms
+ PUT /api/cases/C-0001 200 in 31ms
+ GET / 200 in 273ms
+ PUT /api/cases/C-0001 200 in 45ms
+ GET / 200 in 174ms
+ PUT /api/cases/C-0001 200 in 35ms
+ GET /api/cases 200 in 14ms
+ GET / 200 in 69ms
+ PUT /api/cases/C-0001 200 in 47ms
+ GET /api/cases 200 in 22ms
+ PUT /api/cases/C-0001 200 in 22ms
+ PUT /api/cases/C-0001 409 in 17ms
+ PUT /api/cases/C-0001 200 in 18ms
+ PUT /api/cases/C-0001 404 in 23ms
+ GET / 200 in 134ms
+ GET /api/users 200 in 24ms
+ GET /api/cases 200 in 27ms
+ PUT /api/master 200 in 38ms
+ GET /api/users 200 in 13ms
 [?25h

@@ -14,8 +14,9 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   if (!old || !canRead(user, old)) return fail(404, 'ไม่พบเคส');
   const conflict = async () => json({ error: 'conflict', v: row.version, doc: scrub(user, old) }, 409);
   if (row.version !== b.v) return conflict();
-  const [m] = await sql`SELECT value FROM master WHERE key = 'staff'`;
-  const posOf = Object.fromEntries((m?.value || []).filter((x) => Array.isArray(x.pos)).map((x) => [x.n, x.pos]));
+  const m = await sql`SELECT key, value FROM master WHERE key IN ('staff', 'doctors')`;
+  const people = m.flatMap((r) => r.value || []);
+  const posOf = Object.fromEntries(people.filter((x) => Array.isArray(x.pos)).map((x) => [x.n, x.pos]));
   const next = applyWrite(user, old, b.doc, posOf);
   try {
     const r = await sql`UPDATE cases SET doc = ${encJson(next)}, version = version + 1, case_date = ${next.date}, hn_hash = ${hnHash(next.hn)},

@@ -10,7 +10,7 @@ export const PUT = guard(['ad'], async (req, _c, user) => {
     if (!Array.isArray(v) || v.length > 200 || JSON.stringify(v).length > 50_000) return fail(400, 'ข้อมูลไม่ถูกต้อง: ' + k);
     if (v.some((x) => typeof x?.n !== 'string' || !x.n.trim() || x.n.length > 80)) return fail(400, 'ชื่อไม่ถูกต้อง: ' + k);
   }
-  if (b.staff.some((x) => x.pos != null && !(Array.isArray(x.pos) && x.pos.every((n) => Number.isInteger(n) && n >= 0 && n < 8)))) return fail(400, 'ตำแหน่งไม่ถูกต้อง');
+  if ([...b.staff, ...b.doctors].some((x) => x.pos != null && !(Array.isArray(x.pos) && x.pos.every((n) => Number.isInteger(n) && n >= 0 && n < 8)))) return fail(400, 'ตำแหน่งไม่ถูกต้อง');
   for (const k of KEYS) await sql`INSERT INTO master (key, value) VALUES (${k}, ${sql.json(b[k])}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
   if (b.techs !== undefined) { // the planting-technique suggestions, admin-managed
     const t = b.techs;

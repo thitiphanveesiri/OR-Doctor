@@ -70,7 +70,8 @@ export function applyWrite(u, old, inc, posOf = {}) {
   out.id = old.id; out.owner = old.owner;
   // someone newly put on a position must be allowed to do it (names not in posOf, or with no list, may do any)
   out.or?.p?.forEach((list, i) => list.forEach((r) => {
-    if (!old.or?.p?.[i]?.some((x) => x.n === r.n) && posOf[r.n] && !posOf[r.n].includes(i)) throw httpError(403, `${r.n} ไม่ได้รับสิทธิ์ทำตำแหน่งนี้`);
+    if (old.or?.p?.[i]?.some((x) => x.n === r.n)) return; // people already on the case stay as they are
+    if (posOf[r.n] && !posOf[r.n].includes(i)) throw httpError(403, `${r.n} ไม่ได้รับสิทธิ์ทำตำแหน่งนี้`);
   }));
   return clean(out);
 }

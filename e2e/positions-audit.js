@@ -24,7 +24,7 @@ const U = 'http://localhost:3123';
   const doc = await open('doc', 'x'); const orr = await open('orr', 'x');
   // admin sets ออน to only หยอด/ส่ง/โหลด (4,5,6)
   await ad.reload(); await ad.waitForSelector('[data-pos]');
-  for (const c of [0, 1, 2, 3, 7]) await ad.uncheck(`[data-pos="0.${c}"]`);
+  for (const c of [0, 1, 2, 3, 7]) await ad.uncheck(`[data-pos="s.0.${c}"]`);
   await ad.waitForTimeout(1200);
   assert.deepEqual(await ad.evaluate(() => staff[0].pos), [4, 5, 6]); console.log('admin sets positions');
   await doc.reload(); await doc.locator('summary', { hasText: 'สร้างเคส' }).click();
