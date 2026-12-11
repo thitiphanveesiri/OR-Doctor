@@ -39,6 +39,7 @@ function clean(doc) {
 
 // Returns the new stored document, or throws 403/409. `old` is the full stored doc.
 export function applyWrite(u, old, inc, posOf = {}) {
+  if (old.or?.p?.length < 9) old = { ...old, or: { ...old.or, p: [...old.or.p, ...Array(9 - old.or.p.length).fill(0).map(() => [])] } }; // cases saved before the 9th position (ผู้ปิดแผล) existed
   if (old.void) throw httpError(409, 'เคสนี้ถูกยกเลิกแล้ว');
   const doctorSide = canWriteDoctor(u, old);
   if (!doctorSide && !(u.role === 'or' && inTeam(u, old))) throw httpError(403, 'ไม่มีสิทธิ์แก้เคสนี้');
