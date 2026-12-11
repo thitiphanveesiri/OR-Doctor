@@ -6,6 +6,14 @@ import { canRead, applyWrite, validCore, scrub } from '@/lib/rbac';
 import { trash, driveId } from '@/lib/drive';
 import { addTech } from '@/lib/cases';
 
+// Administrator: read one case (view only; every other write route rejects the admin role)
+export const GET = guard(['ad'], async (_req, { params }, user) => {
+  const [row] = await sql`SELECT id, owner, doc FROM cases WHERE id = ${params.id}`;
+  if (!row) return fail(404, 'ไม่พบเคส');
+  await audit(user, 'case.open', row.id);
+  return json({ doc: { ...decJson(row.doc), id: row.id, owner: row.owner } });
+});
+
 export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   const b = await req.json().catch(() => ({}));
   if (!validCore(b.doc) || !Number.isInteger(b.v)) return fail(400, 'ข้อมูลไม่ถูกต้อง');
