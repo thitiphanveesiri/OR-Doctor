@@ -3,51 +3,60 @@
    - Network:      http://192.0.2.2:3123
 
  ✓ Starting...
- ✓ Ready in 1238ms
- ✓ Compiled /middleware in 250ms (115 modules)
+ ✓ Ready in 1252ms
+ ✓ Compiled /middleware in 299ms (115 modules)
  ○ Compiling /login ...
- ✓ Compiled /login in 1055ms (548 modules)
- GET /login 200 in 1396ms
- GET /login 200 in 211ms
+ ✓ Compiled /login in 1074ms (548 modules)
+ GET /login 200 in 1439ms
+ GET /login 200 in 292ms
  ○ Compiling /api/login ...
- ✓ Compiled /api/login in 613ms (593 modules)
- POST /api/login 200 in 1558ms
- ○ Compiling / ...
- ✓ Compiled / in 543ms (614 modules)
- GET / 200 in 1229ms
+ ✓ Compiled /api/login in 556ms (593 modules)
+ POST /api/login 200 in 1469ms
+ ✓ Compiled / in 474ms (614 modules)
+ GET / 200 in 1120ms
  ○ Compiling /api/master ...
- ✓ Compiled /api/master in 770ms (630 modules)
- GET /api/cases 200 in 1230ms
- GET /api/users 200 in 1268ms
- PUT /api/master 200 in 1111ms
- POST /api/users 200 in 398ms
- POST /api/users 200 in 371ms
- POST /api/users 200 in 395ms
- POST /api/users 200 in 368ms
- POST /api/users 200 in 377ms
- GET /login 200 in 171ms
- POST /api/login 200 in 394ms
- GET / 200 in 106ms
- GET /login 200 in 72ms
- POST /api/login 200 in 399ms
+ ✓ Compiled /api/master in 796ms (630 modules)
+ GET /api/cases 200 in 1285ms
+ GET /api/users 200 in 1301ms
+ PUT /api/master 200 in 1132ms
+ POST /api/users 200 in 382ms
+ POST /api/users 200 in 384ms
+ POST /api/users 200 in 388ms
+ POST /api/users 200 in 384ms
+ POST /api/users 200 in 369ms
+ GET /login 200 in 158ms
+ POST /api/login 200 in 398ms
+ GET / 200 in 86ms
+ GET /login 200 in 60ms
+ POST /api/login 200 in 391ms
+ GET / 200 in 51ms
  GET / 200 in 54ms
- GET / 200 in 94ms
- GET /api/users 200 in 35ms
- GET /api/cases 200 in 31ms
- PUT /api/master 200 in 17ms
- GET /api/users 200 in 11ms
- GET / 200 in 53ms
- POST /api/cases 200 in 28ms
- ✓ Compiled /api/cases/[id] in 272ms (632 modules)
- PUT /api/cases/C-0001 200 in 1560ms
- GET / 200 in 108ms
- GET / 200 in 68ms
- GET /api/users 200 in 37ms
- GET /api/cases 200 in 36ms
- PUT /api/master 200 in 26ms
- PUT /api/master 200 in 21ms
- PUT /api/master 200 in 17ms
- PUT /api/master 200 in 18ms
- GET / 200 in 72ms
- PUT /api/master 403 in 15ms
+ GET /api/users 200 in 30ms
+ GET /api/cases 200 in 43ms
+ PUT /api/master 200 in 29ms
+ GET /api/users 200 in 12ms
+ GET / 200 in 57ms
+ POST /api/cases 200 in 32ms
+ ○ Compiling /api/cases/[id] ...
+ ✓ Compiled /api/cases/[id] in 573ms (632 modules)
+ PUT /api/cases/C-0001 200 in 1864ms
+ GET / 200 in 132ms
+ GET / 200 in 71ms
+ GET /api/cases 200 in 52ms
+ GET /api/users 200 in 56ms
+ PUT /api/master 200 in 28ms
+ PUT /api/master 200 in 22ms
+ PUT /api/master 200 in 20ms
+ PUT /api/master 200 in 20ms
+ GET / 200 in 80ms
+ PUT /api/master 403 in 14ms
+ GET / 200 in 62ms
+ GET /api/users 200 in 32ms
+ GET /api/cases 200 in 33ms
+ PUT /api/master 200 in 24ms
+ GET / 200 in 56ms
+ GET / 200 in 85ms
+ GET /api/users 200 in 29ms
+ GET /api/cases 200 in 33ms
+ PUT /api/master 200 in 27ms
 [?25h
