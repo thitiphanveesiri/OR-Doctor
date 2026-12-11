@@ -24,7 +24,7 @@ const U = 'http://localhost:3123';
   const doc = await open('doc', 'x'); const orr = await open('orr', 'x');
   // admin sets ออน to only หยอด/ส่ง/โหลด (4,5,6)
   await ad.reload(); await ad.waitForSelector('[data-pos]');
-  for (const c of [0, 1, 2, 3, 7]) await ad.uncheck(`[data-pos="0.${c}"]`);
+  for (const c of [0, 1, 2, 3, 7]) await ad.uncheck(`[data-pos="s.0.${c}"]`);
   await ad.waitForTimeout(1200);
   assert.deepEqual(await ad.evaluate(() => staff[0].pos), [4, 5, 6]); console.log('admin sets positions');
   await doc.reload(); await doc.locator('summary', { hasText: 'สร้างเคส' }).click();
@@ -33,7 +33,7 @@ const U = 'http://localhost:3123';
   await doc.click('[data-a=new]'); await doc.waitForFunction(() => cur && cur.id.startsWith('C-')); await settle(doc);
   await orr.reload(); await orr.waitForFunction(() => typeof cases !== 'undefined' && cases.length); await orr.evaluate(() => { cur = cases[0]; tab = 'or'; render(); });
   const btn = async (i) => orr.locator(`[data-a=addp][data-i="${i}"]`).allTextContents();
-  assert.deepEqual(await btn(0), ['+ หมอเอ', '+ เอก']); assert.deepEqual((await btn(4)).sort(), ['+ หมอเอ', '+ ออน', '+ เอก'].sort()); console.log('picker shows only allowed people per position');
+  assert.deepEqual(await btn(0), ['+ หมอเอ']); assert.deepEqual((await btn(4)).sort(), ['+ หมอเอ', '+ ออน', '+ เอก'].sort()); console.log('picker shows only allowed people per position');
   assert.match(await orr.evaluate(() => acts.addp({ dataset: { i: 0, n: 'ออน' } })), /ไม่ได้รับสิทธิ์/);
   // audit view
   await ad.reload(); await ad.click('[data-a=audload]'); await ad.waitForSelector('text=สร้างเคส');
