@@ -38,7 +38,7 @@ function clean(doc) {
 }
 
 // Returns the new stored document, or throws 403/409. `old` is the full stored doc.
-export function applyWrite(u, old, inc, posOf = {}, docNames = null) {
+export function applyWrite(u, old, inc, posOf = {}) {
   if (old.void) throw httpError(409, 'เคสนี้ถูกยกเลิกแล้ว');
   const doctorSide = canWriteDoctor(u, old);
   if (!doctorSide && !(u.role === 'or' && inTeam(u, old))) throw httpError(403, 'ไม่มีสิทธิ์แก้เคสนี้');
@@ -72,7 +72,6 @@ export function applyWrite(u, old, inc, posOf = {}, docNames = null) {
   out.or?.p?.forEach((list, i) => list.forEach((r) => {
     if (old.or?.p?.[i]?.some((x) => x.n === r.n)) return; // people already on the case stay as they are
     if (posOf[r.n] && !posOf[r.n].includes(i)) throw httpError(403, `${r.n} ไม่ได้รับสิทธิ์ทำตำแหน่งนี้`);
-    if (i === 0 && docNames && !docNames.includes(r.n)) throw httpError(403, 'ผู้เจาะเป็นได้เฉพาะแพทย์'); // position 0 is the puncher
   }));
   return clean(out);
 }

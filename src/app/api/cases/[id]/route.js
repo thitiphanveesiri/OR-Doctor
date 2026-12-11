@@ -17,8 +17,7 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   const m = await sql`SELECT key, value FROM master WHERE key IN ('staff', 'doctors')`;
   const people = m.flatMap((r) => r.value || []);
   const posOf = Object.fromEntries(people.filter((x) => Array.isArray(x.pos)).map((x) => [x.n, x.pos]));
-  const docNames = (m.find((r) => r.key === 'doctors')?.value || []).map((x) => x.n);
-  const next = applyWrite(user, old, b.doc, posOf, docNames);
+  const next = applyWrite(user, old, b.doc, posOf);
   try {
     const r = await sql`UPDATE cases SET doc = ${encJson(next)}, version = version + 1, case_date = ${next.date}, hn_hash = ${hnHash(next.hn)},
                         is_void = ${!!next.void}, updated_at = now(), updated_by = ${user.username}
