@@ -3,8 +3,8 @@ import { cookies, headers } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { sql } from './db';
 
-export const IDLE_MS = 30 * 60 * 1000; // sign out after 30 min idle
-export const MAX_MS = 12 * 60 * 60 * 1000; // and always after 12 h
+export const IDLE_MS = 30 * 24 * 60 * 60 * 1000; // clinic asked to stay signed in: out after 30 days idle
+export const MAX_MS = 90 * 24 * 60 * 60 * 1000; // and always after 90 days
 const prod = process.env.NODE_ENV === 'production';
 export const COOKIE = prod ? '__Host-sid' : 'sid';
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');

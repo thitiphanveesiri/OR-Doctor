@@ -44,7 +44,7 @@ async function login(req) {
   }
   await sql`UPDATE users SET failed = 0, locked_until = NULL, last_login = now() WHERE id = ${u.id}`;
   await sql`DELETE FROM audit_log WHERE at < now() - interval '2 years'`; // keep two years of history
-  await sql`DELETE FROM sessions WHERE user_id = ${u.id} AND last_seen < now() - interval '1 day'`;
+  await sql`DELETE FROM sessions WHERE user_id = ${u.id} AND last_seen < now() - interval '30 days'`;
   await createSession(u.id);
   await audit(u, 'login.ok');
   return json({ ok: true, mustChange: u.must_change });
