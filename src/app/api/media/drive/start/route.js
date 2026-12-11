@@ -10,7 +10,7 @@ export const POST = guard(['doctor'], async (req, _c, user) => {
   const c = await editableCase(user, caseId);
   if (!c) return fail(404, 'ไม่พบเคส');
   const maxMb = TYPES[type];
-  if (!maxMb) return fail(415, 'รองรับเฉพาะภาพ JPG, PNG, WebP หรือวิดีโอ MP4, MOV, WebM');
+  if (!maxMb) return fail(415, 'รองรับเฉพาะภาพ JPG, PNG, WebP, GIF, AVIF, HEIC, BMP, TIFF หรือวิดีโอ MP4, MOV, WebM');
   if (!(size > 0) || size > maxMb * 1048576) return fail(413, `ไฟล์ใหญ่เกิน ${maxMb} MB`);
   await room(c.id, type);
   const folder = await caseFolder(c.id, c.case_date);

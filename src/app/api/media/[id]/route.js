@@ -6,6 +6,7 @@ import { parseRange } from '@/lib/range';
 import { open, trash, driveId } from '@/lib/drive';
 import { editableCase, caseDoc } from '@/lib/cases';
 import { canRead } from '@/lib/rbac';
+import { PART, partIds, joinParts } from '@/lib/media';
 
 
 const UUID = /^[0-9a-f-]{36}$/;
@@ -13,10 +14,13 @@ const find = async (id) => (UUID.test(id) ? (await sql`SELECT * FROM media WHERE
 
 export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req, { params }, user) => {
   const m = await find(params.id);
-  const c = m && (await caseDoc(m.case_id));
+  const c = m && m.mime !== PART && (await caseDoc(m.case_id));
   if (!c || user.role === 'or' || !canRead(user, c)) return fail(404, 'ไม่พบไฟล์'); // photos belong to the doctor record
   await audit(user, 'media.view', m.case_id);
-  const buf = decrypt(m.data), did = driveId(buf);
+  let buf = decrypt(m.data);
+  const pid = partIds(buf);
+  if (pid) buf = await joinParts(m.case_id, pid);
+  const did = driveId(buf);
   if (did) {
     const g = await open(did, req.headers.get('range'));
     if (!g.ok && g.status !== 206) return fail(g.status === 416 ? 416 : 502, 'เปิดไฟล์ไม่สำเร็จ');
@@ -33,9 +37,10 @@ export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req,
 
 export const DELETE = guard(['doctor'], async (_req, { params }, user) => {
   const m = await find(params.id);
-  if (!m || !(await editableCase(user, m.case_id))) return fail(404, 'ไม่พบไฟล์');
-  const did = driveId(decrypt(m.data));
+  if (!m || m.mime === PART || !(await editableCase(user, m.case_id))) return fail(404, 'ไม่พบไฟล์');
+  const raw = decrypt(m.data), did = driveId(raw), pid = partIds(raw);
   await sql`DELETE FROM media WHERE id = ${m.id}`;
+  if (pid) await sql`DELETE FROM media WHERE case_id = ${m.case_id} AND mime = ${PART} AND id = ANY(${pid}::uuid[])`;
   if (did) await trash(did).catch((e) => console.error('drive trash failed', e));
   await audit(user, 'media.delete', m.case_id);
   return json({ ok: true });
