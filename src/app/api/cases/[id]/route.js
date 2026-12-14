@@ -2,7 +2,7 @@ import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { decJson, encJson, hnHash, decrypt } from '@/lib/crypto';
-import { canRead, applyWrite, validCore, scrub } from '@/lib/rbac';
+import { canRead, applyWrite, validCore, scrub, fixPos } from '@/lib/rbac';
 import { trash, driveId } from '@/lib/drive';
 import { addTech } from '@/lib/cases';
 
@@ -24,7 +24,7 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   if (row.version !== b.v) return conflict();
   const m = await sql`SELECT key, value FROM master WHERE key IN ('staff', 'doctors')`;
   const people = m.flatMap((r) => r.value || []);
-  const posOf = Object.fromEntries(people.filter((x) => Array.isArray(x.pos)).map((x) => [x.n, x.pos]));
+  const posOf = Object.fromEntries(people.filter((x) => Array.isArray(x.pos)).map((x) => [x.n, fixPos(x.pos)]));
   const next = applyWrite(user, old, b.doc, posOf);
   try {
     const r = await sql`UPDATE cases SET doc = ${encJson(next)}, version = version + 1, case_date = ${next.date}, hn_hash = ${hnHash(next.hn)},

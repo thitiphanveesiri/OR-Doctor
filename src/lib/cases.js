@@ -1,6 +1,6 @@
 import { sql } from './db';
 import { decJson } from './crypto';
-import { canRead, canWriteDoctor, scrub } from './rbac';
+import { canRead, canWriteDoctor, scrub, fixPos } from './rbac';
 import { withHairCounts } from './types';
 
 // Taken before reading, minus a minute, so a save committing at the same moment is picked up by the next poll
@@ -25,7 +25,8 @@ export async function addTech(proc) {
 export async function getMaster() {
   const rows = await sql`SELECT key, value FROM master`;
   const m = Object.fromEntries(rows.filter((r) => !r.key.startsWith('totp_')).map((r) => [r.key, r.value]));
-  return { ...m, types: withHairCounts(m.types) };
+  const fix = (a) => (a || []).map((x) => (x.pos ? { ...x, pos: fixPos(x.pos) } : x));
+  return { ...m, doctors: m.doctors && fix(m.doctors), staff: m.staff && fix(m.staff), types: withHairCounts(m.types) };
 }
 
 // The case row if this user may add or remove its files (doctor side only), else null
