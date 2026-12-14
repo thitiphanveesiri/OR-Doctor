@@ -1,5 +1,5 @@
 
-const CATS=[['ผู้เจาะ',4],['ผู้เก็บ',3],['ผู้ทริม',5],['ผู้ Circulate',3],['ผู้ปลูก',4],['ผู้ส่ง',3],['ผู้โหลด',5],['ผู้ฉีดน้ำ',2],['ผู้ปิดแผล',1]];
+const CATS=[['ผู้เจาะ',4],['ผู้เก็บ',3],['ผู้ทริม',5],['ผู้ Circulate',3],['ผู้ปลูก',4],['ผู้ส่ง',3],['ผู้โหลด',5],['ผู้ฉีดน้ำ (ช่วงเก็บกราฟ)',2],['ผู้ปิดแผล',1],['ผู้ฉีดน้ำ (ช่วงปลูกผม)',2]]; // new positions are only ever appended: saved cases and the per-person tick boxes store positions by index
 const B=JSON.parse(document.getElementById('boot').textContent),U=B.user;
 const ROLES={or:'ทีม OR',ex:'ผู้บริหาร',coo:'COO',ceo:'CEO',ad:'ผู้ดูแลระบบ (จัดการรายชื่อ)'};
 const EXEC=['ex','coo','ceo']; // executives: same rights — read-only view of every case, the dashboard and a sample form
