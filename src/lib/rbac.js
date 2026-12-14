@@ -38,8 +38,12 @@ function clean(doc) {
 }
 
 // Returns the new stored document, or throws 403/409. `old` is the full stored doc.
+// Cases saved with 9 lists (before ผู้ฉีดน้ำ ช่วงปลูกผม became slot 8) get an empty list there; ผู้ปิดแผล moves to slot 9
+export const padLists = (p) => { p = [...p]; if (p.length === 9) p.splice(8, 0, []); while (p.length < 10) p.push([]); return p; };
+// Saved position ticks used 8 for ผู้ปิดแผล before it moved to 9; slot 8 (the 2nd water phase) is never ticked, it follows slot 7
+export const fixPos = (pos) => (Array.isArray(pos) ? [...new Set(pos.map((n) => (n === 8 ? 9 : n)))] : pos);
 export function applyWrite(u, old, inc, posOf = {}) {
-  if (old.or?.p?.length < 9) old = { ...old, or: { ...old.or, p: [...old.or.p, ...Array(9 - old.or.p.length).fill(0).map(() => [])] } }; // cases saved before the 9th position (ผู้ปิดแผล) existed
+  if (old.or?.p?.length < 10) old = { ...old, or: { ...old.or, p: padLists(old.or.p) } }; // cases saved before the newest positions (ผู้ปิดแผล, ผู้ฉีดน้ำ ช่วงปลูกผม) existed
   if (old.void) throw httpError(409, 'เคสนี้ถูกยกเลิกแล้ว');
   const doctorSide = canWriteDoctor(u, old);
   if (!doctorSide && !(u.role === 'or' && inTeam(u, old))) throw httpError(403, 'ไม่มีสิทธิ์แก้เคสนี้');
@@ -72,7 +76,7 @@ export function applyWrite(u, old, inc, posOf = {}) {
   // someone newly put on a position must be allowed to do it (names not in posOf, or with no list, may do any)
   out.or?.p?.forEach((list, i) => list.forEach((r) => {
     if (old.or?.p?.[i]?.some((x) => x.n === r.n)) return; // people already on the case stay as they are
-    if (posOf[r.n] && !posOf[r.n].includes(i)) throw httpError(403, `${r.n} ไม่ได้รับสิทธิ์ทำตำแหน่งนี้`);
+    if (posOf[r.n] && !posOf[r.n].includes(i === 8 ? 7 : i)) throw httpError(403, `${r.n} ไม่ได้รับสิทธิ์ทำตำแหน่งนี้`);
   }));
   return clean(out);
 }
