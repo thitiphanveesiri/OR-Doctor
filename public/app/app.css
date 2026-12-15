@@ -61,6 +61,7 @@ dialog{max-width:min(92vw,820px);background:var(--card);color:var(--ink);border:
 dialog::backdrop{background:rgba(8,14,11,.65)}
 #big{display:block;max-width:100%;max-height:75vh;margin-top:10px;border-radius:8px}
 .pv{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.pv.ld{width:100%;aspect-ratio:3/4;max-height:60vh;object-fit:none;background:var(--g-soft,#eee);animation:pvpulse 1.2s ease-in-out infinite alternate}@keyframes pvpulse{to{opacity:.55}}
 .zoom{border:0;padding:0;background:none;min-height:0;cursor:zoom-in;display:block;max-width:100%}
 .media{display:flex;flex-direction:column;gap:14px}
 .media>details{max-width:100%;border:1px solid var(--line);border-radius:12px;padding:0 12px 12px;background:var(--card)}
