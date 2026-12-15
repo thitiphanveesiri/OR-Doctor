@@ -9,6 +9,7 @@ export function middleware(req) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
+    "worker-src 'self'",
     "font-src 'self'",
     `connect-src 'self'${process.env.DRIVE_ROOT_FOLDER_ID ? ' https://www.googleapis.com' : ''}`,
     "object-src 'none'",

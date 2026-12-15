@@ -32,6 +32,6 @@ const U = 'http://localhost:3123';
   for(const [n,f] of [['PNG เล็ก (ส่งครั้งเดียว) ไบต์ตรงต้นฉบับ','/tmp/small.png'],['PNG ใหญ่ >4MB (ส่งเป็นชิ้น) ไบต์ตรงต้นฉบับ','/tmp/big.png'],['GIF ไบต์ตรงต้นฉบับ','/tmp/a.gif'],['HEIC (ไม่มี type) รับได้ ไบต์ตรงต้นฉบับ','/tmp/fake.heic']])
     await T(n,async()=>{const u=await up(f);await same(f,u);return fs.statSync(f).size+' bytes'});
   await T('ไฟล์ที่ไม่ใช่ภาพ (.txt) ถูกปฏิเสธ',async()=>{fs.writeFileSync('/tmp/x.txt','hello');await d.setInputFiles('#m-img','/tmp/x.txt');await d.waitForTimeout(500);assert.ok(/รองรับเฉพาะภาพ/.test(await d.textContent('#msg').catch(()=>'')||await d.textContent('body')))});
-  await T('ภาพ .heic ที่เบราว์เซอร์แสดงไม่ได้ มีลิงก์ดาวน์โหลดแทน',async()=>{await d.evaluate(()=>render());await d.waitForTimeout(800);assert.ok(await d.locator('#app a[download]').count()>0)});
+  await T('ภาพ .heic ที่เบราว์เซอร์แสดงไม่ได้ มีลิงก์ดาวน์โหลดแทน',async()=>{await d.evaluate(()=>{render();document.querySelector('#app img[data-h]')?.scrollIntoView()});await d.waitForSelector('#app a[download]',{timeout:20000})});
   console.log(JSON.stringify(R));await br.close();
 })().catch(e=>{console.error(e);process.exit(1)});
