@@ -24,7 +24,7 @@ export async function addTech(proc) {
 
 export async function getMaster() {
   const rows = await sql`SELECT key, value FROM master`;
-  const m = Object.fromEntries(rows.filter((r) => !r.key.startsWith('totp_')).map((r) => [r.key, r.value]));
+  const m = Object.fromEntries(rows.filter((r) => !r.key.startsWith('totp_') && r.key !== 'fees').map((r) => [r.key, r.value]));
   const fix = (a) => (a || []).map((x) => (x.pos ? { ...x, pos: fixPos(x.pos) } : x));
   return { ...m, doctors: m.doctors && fix(m.doctors), staff: m.staff && fix(m.staff), types: withHairCounts(m.types) };
 }
