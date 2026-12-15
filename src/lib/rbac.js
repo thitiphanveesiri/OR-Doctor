@@ -1,7 +1,7 @@
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
 // What each role may see and write. Enforced here on the server; the browser UI only mirrors it.
-export const emptyDr = () => ({ holes: '', got: '', plant: '', comment: '', comp: 'ไม่มี', compText: '', img: [], vid: [], sent: '' });
+export const emptyDr = () => ({ holes: '', got: '', plant: '', imgN: '', comment: '', comp: 'ไม่มี', compText: '', img: [], vid: [], sent: '' });
 const CASE_FIELDS = ['hn', 'names', 'name', 'dob', 'date', 'age', 'lead', 'team', 'void', 'sale', 'proc'];
 const MEDIA_URL = /^\/api\/media\/[0-9a-f-]{36}$/;
 
