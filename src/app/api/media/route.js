@@ -6,6 +6,7 @@ import { sniff } from '@/lib/sniff';
 import { editableCase } from '@/lib/cases';
 import { TYPES, PART, room, savePart, joinParts } from '@/lib/media';
 
+const fname = (req) => { try { return decodeURIComponent(req.headers.get('x-filename') || 'image').slice(0, 120); } catch { return 'image'; } }; // a broken %-escape must not become a 500
 const MAX = 4 * 1024 * 1024; // Vercel request bodies are limited to ~4.5 MB; the browser shrinks images first. Videos are not shrunk, so a clip must fit in 4 MB
 const MAX_VIDEOS = 3;
 export const POST = guard(['doctor'], async (req, _c, user) => {
@@ -27,14 +28,14 @@ export const POST = guard(['doctor'], async (req, _c, user) => {
     if (!mime?.startsWith('image/')) return fail(415, 'รองรับเฉพาะภาพ JPG, PNG, WebP, GIF, AVIF, HEIC, BMP, TIFF');
     if (whole.length > TYPES[mime] * 1048576) return fail(413, `ไฟล์ใหญ่เกิน ${TYPES[mime]} MB`);
     await room(c.id, mime);
-    const nm = decodeURIComponent(req.headers.get('x-filename') || 'image').slice(0, 120);
+    const nm = fname(req);
     const [m] = await sql`INSERT INTO media (case_id, name, mime, data) VALUES (${c.id}, ${nm}, ${mime}, ${encrypt(Buffer.from('PARTS:' + ids.join(',')))}) RETURNING id`;
     await audit(user, 'media.upload', c.id);
     return json({ id: m.id, url: '/api/media/' + m.id, n: nm });
   }
   const mime = sniff(buf); // trust the bytes, not the header
   if (!mime) return fail(415, 'รองรับเฉพาะภาพ JPG, PNG, WebP, GIF, AVIF, HEIC, BMP, TIFF หรือวิดีโอ MP4, MOV, WebM');
-  const name = decodeURIComponent(req.headers.get('x-filename') || 'image').slice(0, 120);
+  const name = fname(req);
   const [{ n }] = await sql`SELECT count(*)::int AS n FROM media WHERE case_id = ${c.id} AND mime <> ${PART}`;
   if (n >= 20) return fail(400, 'เกินจำนวนไฟล์สูงสุด');
   if (mime.startsWith('video/')) {
