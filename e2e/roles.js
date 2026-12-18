@@ -67,7 +67,7 @@ const U = 'http://localhost:3123';
   const rows = await orr.evaluate(() => typeRows(cur).map((r) => r[1])); assert.deepEqual(rows, ['1-Hair', '2-Hair', '3-Hair', '4-Hair', 'Partial', 'อื่นๆ']); console.log('graft rows renamed, Transaction gone, อื่นๆ added');
   await orr.fill('[id="f-or.bp"]', '118/76'); await orr.press('[id="f-or.bp"]', 'Tab'); await settle(orr);
   await orr.evaluate(() => { cur.or.start = '09:00'; cur.or.end = '10:00'; sync(); }); await settle(orr);
-  await orr.click('[data-a=sendor]'); await settle(orr); assert.ok(await orr.evaluate(() => !!cur.or.sent));
+  await orr.click('[data-a=sendor]'); await settle(orr); await orr.click('[data-a=sendor]'); await settle(orr); assert.ok(await orr.evaluate(() => !!cur.or.sent));
   await orr.waitForFunction(() => !document.querySelector('[id="f-or.bp"]') || document.querySelector('[id="f-or.bp"]').disabled);
   const raw = await orr.evaluate((id) => cases.find((c) => c.id === id), c1), v = await orr.evaluate((id) => saved && cases.find((c) => c.id === id) && window.vers?.get?.(id), c1).catch(() => null);
   const cur0 = (await req(orr, 'GET', '/api/cases')).j.cases.find((x) => x.doc.id === c1);

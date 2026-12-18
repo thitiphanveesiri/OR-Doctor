@@ -54,6 +54,7 @@ export function applyWrite(u, old, inc, posOf = {}) {
     for (const k of Object.keys(inc)) if (!skip.includes(k)) out[k] = inc[k];
     out.req = Array.isArray(inc.req) ? inc.req : old.req; // the doctor marks requests done
     out.line = inc.line ?? old.line;
+    if (out.final && !old.final && !(out.dr?.sent && out.or?.sent)) throw httpError(400, 'ต้องส่งบันทึกแพทย์และ OR ให้ครบก่อนปิดรายงาน');
     if (own ? !inc.sign : ['or', 'dr', ...CASE_FIELDS].some((k) => !same(out[k], old[k]))) delete out.sign; // an edit after signing removes the signature
   } else {
     if (old.final) throw httpError(403, 'รายงานปิดแล้ว');
