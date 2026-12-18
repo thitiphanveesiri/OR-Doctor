@@ -26,7 +26,7 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   const people = m.flatMap((r) => r.value || []);
   const posOf = Object.fromEntries(people.filter((x) => Array.isArray(x.pos)).map((x) => [x.n, fixPos(x.pos)]));
   const next = applyWrite(user, old, b.doc, posOf);
-  if (next.date !== old.date && !dateOk(next.date)) return fail(400, 'วันทำหัตถการต้องอยู่ระหว่างธันวาคมปีที่แล้วถึงสิ้นปีนี้'); // old cases keep their date; only a change is checked
+  if (next.date !== old.date && !dateOk(next.date)) return fail(400, 'วันทำหัตถการย้อนหลังได้ไม่เกิน 2 วัน และใส่วันล่วงหน้าไม่ได้'); // old cases keep their date; only a change is checked
   try {
     const r = await sql`UPDATE cases SET doc = ${encJson(next)}, version = version + 1, case_date = ${next.date}, hn_hash = ${hnHash(next.hn)},
                         is_void = ${!!next.void}, updated_at = now(), updated_by = ${user.username}
