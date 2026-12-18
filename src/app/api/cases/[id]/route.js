@@ -2,7 +2,7 @@ import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { decJson, encJson, hnHash, decrypt } from '@/lib/crypto';
-import { canRead, applyWrite, validCore, scrub, fixPos } from '@/lib/rbac';
+import { canRead, applyWrite, validCore, scrub, fixPos, dateOk } from '@/lib/rbac';
 import { trash, driveId } from '@/lib/drive';
 import { addTech } from '@/lib/cases';
 
@@ -26,6 +26,7 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
   const people = m.flatMap((r) => r.value || []);
   const posOf = Object.fromEntries(people.filter((x) => Array.isArray(x.pos)).map((x) => [x.n, fixPos(x.pos)]));
   const next = applyWrite(user, old, b.doc, posOf);
+  if (next.date !== old.date && !dateOk(next.date)) return fail(400, 'วันทำหัตถการต้องอยู่ระหว่างธันวาคมปีที่แล้วถึงสิ้นปีนี้'); // old cases keep their date; only a change is checked
   try {
     const r = await sql`UPDATE cases SET doc = ${encJson(next)}, version = version + 1, case_date = ${next.date}, hn_hash = ${hnHash(next.hn)},
                         is_void = ${!!next.void}, updated_at = now(), updated_by = ${user.username}

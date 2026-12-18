@@ -28,5 +28,8 @@ const U = 'http://localhost:3123';
   const ids=async(g,q='')=>(await req(g,'GET','/api/cases'+q)).j.cases.map(c=>c.doc.date);
   await T('เคส 200 วันที่แล้วที่ยังไม่ปิด ต้องขึ้นตอนเปิดแอป (หมอเจ้าของ + หัวหน้าแพทย์)',async()=>{assert.equal(s1,200,'create '+s1+' '+s2);const c=await open('chief','x');for(const g of [d,c]){const l=await ids(g);assert.ok(l.includes(old),'old open case missing: '+l)}});
   await T('หมอคนอื่นไม่เห็นเคสเก่าของหมอเอ',async()=>{const o=await open('doc2','x');assert.ok(!(await ids(o)).includes(old))});
+  await T('วันทำหัตถการ: ปี 2025 (ก่อนธ.ค.) และปี 2027 สร้างไม่ได้ (400) แต่ ธ.ค.ปีก่อนได้',async()=>{const y=new Date().getFullYear();const r=[];for(const dt of [`${y-1}-11-30`,`${y+1}-01-01`,`${y-1}-12-01`])r.push(await mk('3333'+r.length+'-2-222223',dt));assert.deepEqual(r,[400,400,200],JSON.stringify(r))});
+  await T('กดแสดงเคสเก่า ไม่ขึ้น [object Promise] และปุ่มหายไป',async()=>{await d.reload();await d.waitForFunction(()=>window.mergeCase&&document.querySelector('#app').children.length);await d.click('[data-a=older]');await d.waitForFunction(()=>!document.querySelector('[data-a=older]'),null,{timeout:10000});assert.ok(!/\[object Promise\]/.test(await d.textContent('#app')))});
+  await T('เคสที่ OR/แพทย์ส่งแล้วแต่ยังปิดไม่ได้: ในรายการบอกสิ่งที่ยังขาด',async()=>{const t=await d.evaluate(()=>{const c=cases[0];c.dr.sent='x';c.or.sent='x';c.final='';return todo(c).map(x=>x[0]).join('|')});assert.match(t,/ยังปิดไม่ได้: /)});
   console.log(JSON.stringify(R));console.log(errors);await br.close();
 })().catch(e=>{console.error(e);process.exit(1)});
