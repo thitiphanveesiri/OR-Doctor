@@ -8,8 +8,11 @@ export const pollMark = async () => (await sql`SELECT now() - interval '1 minute
 
 // Opening the app loads only the last 90 days; `all` asks for everything (the "older cases" button).
 export async function listCases(user, since, all = false) {
-  const rows = user.role === 'ad' ? [] : await sql`SELECT id, owner, version, doc FROM cases ${since ? sql`WHERE updated_at > ${since}` : all ? sql`` : sql`WHERE case_date >= current_date - 90`} ORDER BY case_date DESC, id DESC`;
-  return rows.map((r) => ({ v: r.version, doc: { ...decJson(r.doc), id: r.id, owner: r.owner } })).filter((c) => canRead(user, c.doc)).map((c) => ({ v: c.v, doc: scrub(user, c.doc) }));
+  // Opening the app: last 90 days, plus every case that is still open (not closed, not void) however old, so nothing waiting for someone is hidden.
+  // shortcut: reads and decrypts every case to find the open ones; add an is_final column if the table reaches many thousands.
+  const rows = user.role === 'ad' ? [] : await sql`SELECT id, owner, version, case_date, is_void, doc FROM cases ${since ? sql`WHERE updated_at > ${since}` : sql``} ORDER BY case_date DESC, id DESC`;
+  const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  return rows.map((r) => ({ v: r.version, doc: { ...decJson(r.doc), id: r.id, owner: r.owner } })).filter((c) => since || all || c.doc.date >= cutoff || (!c.doc.final && !c.doc.void)).filter((c) => canRead(user, c.doc)).map((c) => ({ v: c.v, doc: scrub(user, c.doc) }));
 }
 
 // Techniques typed on a case join a shared suggestion list (master 'techs'), so the next doctor finds them in the box.
