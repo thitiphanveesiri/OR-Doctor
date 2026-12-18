@@ -26,4 +26,5 @@ export function middleware(req) {
   return res;
 }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };
+// api/media is excluded: it sends its own stricter CSP (sandbox)
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|api/media).*)']  };
