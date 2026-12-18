@@ -135,5 +135,8 @@ Object.assign(globalThis, (() => {
   // a typed Buddhist year (2546) becomes the Christian year (2003) that is stored; no real date overlaps the two ranges
   const beToCe = (text, thisYear = new Date().getFullYear()) => text.replace(/^(\d{2}-\d{2}-)(\d{4})$/, (all, dm, y) => (+y >= 1900 + 543 && +y <= thisYear + 1 + 543 ? dm + (y - 543) : all));
 
-  return { beToCe, parseD, okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
+  // procedure date: from 1 December of last year to 31 December of this year (Bangkok time)
+  const dateOk = (d, now = new Date(Date.now() + 7 * 36e5)) => { const y = now.getUTCFullYear(); return d >= `${y - 1}-12-01` && d <= `${y}-12-31`; };
+
+  return { dateOk, beToCe, parseD, okSpan, crewBad, mergeCase, graftTotals, adjusted, punchOk, splits, splitDelta, sameData: eq };
 })());

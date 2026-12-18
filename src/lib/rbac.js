@@ -95,3 +95,6 @@ export function newCase(u, inc) {
 
 export const validCore = (d) =>
   d && typeof d === 'object' && Array.isArray(d.team) && !!d.dr && Array.isArray(d.or?.p) && d.or.p.every(Array.isArray) && !!d.or.g && /^\d{5}-\d-\d{6}$/.test(d.hn) && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && /^\d{4}-\d{2}-\d{2}$/.test(d.dob) && d.dob <= d.date && Array.isArray(d.names) && !!String(d.names[0] ?? '').trim() && !!String(d.names[2] ?? '').trim() && typeof d.owner === 'string' && JSON.stringify(d).length < 1_000_000;
+
+// Procedure date: 1 December of last year to 31 December of this year (Bangkok time). Same rule as public/app/logic.js.
+export const dateOk = (d, now = new Date(Date.now() + 7 * 36e5)) => { const y = now.getUTCFullYear(); return d >= `${y - 1}-12-01` && d <= `${y}-12-31`; };

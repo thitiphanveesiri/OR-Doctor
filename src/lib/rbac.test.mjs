@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyWrite, canEdit, canRead, newCase, scrub, emptyDr } from './rbac.js';
+import { dateOk, applyWrite, canEdit, canRead, newCase, scrub, emptyDr } from './rbac.js';
 
 const owner = { role: 'doctor', doctor_id: 'd1', person: 'หมอเอ' };
 const nurse = { role: 'or', person: 'บี' };
@@ -61,4 +61,10 @@ test('doctor adds graft adjustments after OR is sent; cannot rewrite or remove t
 test('owner signature is removed when the owner edits after signing', () => {
   const inc = doc(); delete inc.sign;
   assert.equal(applyWrite(owner, doc(), inc).sign, undefined);
+});
+
+test('procedure date: December of last year to December of this year only', () => {
+  const now = new Date('2026-12-18T05:00:00Z');
+  assert.ok(dateOk('2025-12-01', now) && dateOk('2026-12-31', now) && dateOk('2026-03-05', now));
+  assert.ok(!dateOk('2025-11-30', now) && !dateOk('2027-01-01', now));
 });

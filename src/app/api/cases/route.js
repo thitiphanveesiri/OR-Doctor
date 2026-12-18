@@ -2,7 +2,7 @@ import { sql } from '@/lib/db';
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { encJson, decJson, hnHash } from '@/lib/crypto';
-import { newCase, validCore } from '@/lib/rbac';
+import { newCase, validCore, dateOk } from '@/lib/rbac';
 import { listCases, pollMark, addTech } from '@/lib/cases';
 
 // The administrator picks test cases to delete from this list. It carries no patient data.
@@ -24,6 +24,7 @@ export const POST = guard(['doctor'], async (req, _c, user) => {
   const b = await req.json().catch(() => ({}));
   const doc = validCore(b.doc) ? newCase(user, b.doc) : null;
   if (!doc) return fail(400, 'ข้อมูลไม่ถูกต้อง');
+  if (!dateOk(doc.date)) return fail(400, 'วันทำหัตถการต้องอยู่ระหว่างธันวาคมปีที่แล้วถึงสิ้นปีนี้');
   const [{ n }] = await sql`SELECT nextval('case_seq')::int AS n`;
   doc.id = 'C-' + String(n).padStart(4, '0');
   try {
