@@ -63,8 +63,8 @@ test('owner signature is removed when the owner edits after signing', () => {
   assert.equal(applyWrite(owner, doc(), inc).sign, undefined);
 });
 
-test('procedure date: December of last year to December of this year only', () => {
+test('procedure date: today or up to 2 days back only', () => {
   const now = new Date('2026-12-18T05:00:00Z');
-  assert.ok(dateOk('2025-12-01', now) && dateOk('2026-12-31', now) && dateOk('2026-03-05', now));
-  assert.ok(!dateOk('2025-11-30', now) && !dateOk('2027-01-01', now));
+  assert.ok(dateOk('2026-12-18', now) && dateOk('2026-12-17', now) && dateOk('2026-12-16', now));
+  assert.ok(!dateOk('2026-12-15', now) && !dateOk('2026-12-19', now) && !dateOk('2027-01-01', now));
 });

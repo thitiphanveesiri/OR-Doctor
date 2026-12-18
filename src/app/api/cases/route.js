@@ -24,7 +24,7 @@ export const POST = guard(['doctor'], async (req, _c, user) => {
   const b = await req.json().catch(() => ({}));
   const doc = validCore(b.doc) ? newCase(user, b.doc) : null;
   if (!doc) return fail(400, 'ข้อมูลไม่ถูกต้อง');
-  if (!dateOk(doc.date)) return fail(400, 'วันทำหัตถการต้องอยู่ระหว่างธันวาคมปีที่แล้วถึงสิ้นปีนี้');
+  if (!dateOk(doc.date)) return fail(400, 'วันทำหัตถการย้อนหลังได้ไม่เกิน 2 วัน และใส่วันล่วงหน้าไม่ได้');
   const [{ n }] = await sql`SELECT nextval('case_seq')::int AS n`;
   doc.id = 'C-' + String(n).padStart(4, '0');
   try {
