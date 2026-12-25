@@ -30,7 +30,7 @@ async function child(parent, name) {
 }
 // <root>/<YYYY-MM>/<case id>. shortcut: found by name on each call, no cached id, so no database change is needed; two parallel first uploads could create two folders.
 export async function caseFolder(caseId, isoDate) {
-  return child(await child(env().DRIVE_ROOT_FOLDER_ID, String(isoDate).slice(0, 7)), caseId);
+  return child(await child(env().DRIVE_ROOT_FOLDER_ID, (isoDate instanceof Date ? isoDate.toISOString() : String(isoDate)).slice(0, 7)), caseId);
 }
 
 // The browser uploads straight to Google with this one-time address (no file ever passes through our server).
