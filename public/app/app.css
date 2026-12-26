@@ -170,3 +170,4 @@ input.filled{animation:lit .9s ease-out}
 @media (max-width:640px){#app button,#app select,#app input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px}#app .chk{min-height:44px;align-items:center}}
 .tw{overflow-x:auto;margin:8px 0}.tw th,.tw td{padding:6px 7px;font-size:13px;text-align:left;border-bottom:1px solid var(--line)}.tw td{white-space:nowrap}
 .alertbox{border:1px solid var(--line);border-left:4px solid var(--g);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--bg)}.alertbox.bad{border-left-color:#c0392b;background:var(--bad-bg)}.alertbox ul{margin:8px 0 0;padding-left:20px}
+.alertnew{border:2px solid var(--g)}.alrow{border-top:1px solid var(--line);padding:8px 0}.alrow p{margin:3px 0}
