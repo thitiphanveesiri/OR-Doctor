@@ -33,7 +33,7 @@ function appendOnly(old, incoming, what) {
 }
 
 function clean(doc) {
-  for (const k of ['img', 'vid']) doc.dr[k] = (doc.dr[k] || []).filter((f) => typeof f?.url === 'string' && MEDIA_URL.test(f.url)).map((f) => ({ n: String(f.n || '').slice(0, 120), url: f.url, id: f.url.slice(-36) }));
+  for (const k of ['img', 'vid']) doc.dr[k] = (doc.dr[k] || []).filter((f) => typeof f?.url === 'string' && MEDIA_URL.test(f.url)).map((f) => ({ n: String(f.n || '').slice(0, 120), url: f.url, id: f.url.slice(-36), ...(f.t === 'before' || f.t === 'after' ? { t: f.t } : {}) }));
   return doc;
 }
 
