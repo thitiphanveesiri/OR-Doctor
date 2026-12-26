@@ -26,7 +26,7 @@ const U = 'http://localhost:3123';
   const id=await d.evaluate(async()=>{const c=mk('10000-0-000010',['ก','','ข'],'1990-01-01',new Date().toISOString().slice(0,10),doctors[0].id,'x',['ออน'],'ออน');const x=await fetch('/api/cases',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({doc:c})});return (await x.json()).doc.id});
   await d.reload();await d.waitForFunction(()=>typeof cases!=='undefined'&&cases.length>0);
   await d.evaluate(id=>{cur=cases.find(c=>c.id===id);tab='dr';render()},id);
-  await d.setInputFiles('#m-img-after',[0,1,2,3,4,5,6,7].map(i=>'/tmp/p'+i+'.heic'));
+  await d.setInputFiles('#m-img',[0,1,2,3,4,5,6,7].map(i=>'/tmp/p'+i+'.heic'));
   await d.waitForFunction(()=>cur.dr.img.length===8,null,{timeout:240000});
   await d.waitForTimeout(1500);
   // fresh load = what a user sees when opening the case
