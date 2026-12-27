@@ -4,6 +4,9 @@
 //     (photos are not typed in the app, so "missing" = 2 minus the number uploaded)
 // Times in cases are Bangkok wall-clock strings ("dd-mm-yyyy hh:mm"), so all math below uses Bangkok wall-clock milliseconds.
 const DAY = 864e5, NEED_PHOTOS = 2;
+// positions that must have at least one named person (indexes follow the app's CATS list)
+const NEED_CREW = [[0, 'ผู้เจาะ'], [2, 'ผู้ทริม'], [6, 'ผู้โหลด'], [9, 'ผู้ปิดแผล']];
+export const crewMissing = (c) => NEED_CREW.filter(([i]) => !(c.or?.p?.[i] || []).some((x) => String(x?.n || '').trim())).map(([, n]) => n);
 const stamp = (s) => { const m = /^(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d)$/.exec(s || ''); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : null; };
 export const wallNow = (t = Date.now()) => t + 7 * 36e5;
 export const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -17,6 +20,8 @@ export function todoOf(c) {
   if (!String(d.plant ?? '').trim()) t.push('จำนวนการปลูกยังไม่กรอก');
   if (String(d.imgN ?? '').trim() === '' || +d.imgN !== n) t.push(`จำนวนภาพที่แพทย์ระบุไม่ตรงกับที่อัปโหลด (${n} ภาพ)`);
   if (d.comp === 'มี' && !String(d.compText ?? '').trim()) t.push('ยังไม่ระบุรายละเอียดภาวะแทรกซ้อน');
+  const cm = crewMissing(c);
+  if (cm.length) t.push('ยังไม่ระบุ ' + cm.join(', '));
   if (!o.start || !o.end) t.push('เวลาเริ่ม/จบหัตถการยังไม่ครบ');
   const open = (c.req || []).filter((r) => !r.done).length;
   if (open) t.push(`OR แจ้งให้แก้ค้าง ${open} รายการ`);
@@ -31,7 +36,7 @@ export function slaOf(c, now) {
   const done = c.final ? stamp(c.final) ?? dl : null; // an unreadable stamp is treated as on time rather than punishing someone
   const days = Math.max(0, Math.ceil(((done ?? now) - dl) / DAY));
   const photos = (c.dr?.img || []).length, missing = Math.max(0, NEED_PHOTOS - photos);
-  return { id: c.id, date: c.date, owner: c.owner, pname: String(c.name || (Array.isArray(c.names) ? c.names.join(' ') : '')), deadline: dl, done, days, photos, missing, todo: todoOf(c), pts: days + 0.5 * missing * days, status: done != null ? (days ? 'late' : 'ontime') : now > dl ? 'overdue' : 'open' };
+  return { id: c.id, date: c.date, owner: c.owner, pname: String(c.name || (Array.isArray(c.names) ? c.names.join(' ') : '')), deadline: dl, done, days, photos, missing, todo: todoOf(c), crew: crewMissing(c), auto: days + 0.5 * missing * days, pts: days + 0.5 * missing * days, status: done != null ? (days ? 'late' : 'ontime') : now > dl ? 'overdue' : 'open' };
 }
 
 export function byDoctor(rows) {

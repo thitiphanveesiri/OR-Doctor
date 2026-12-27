@@ -1,9 +1,9 @@
 import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
-import { slaReport, wallNow, isoDay } from '@/lib/sla';
+import { slaReport, wallNow, isoDay, HIT } from '@/lib/sla';
 
 // shortcut: cache and rate limit live in this server instance's memory (serverless may run several), upgrade to a shared store if abuse shows up.
-const HIT = new Map(), USE = new Map();
+const USE = new Map();
 const TTL = 60e3, PER_MIN = 20;
 // SLA summary: admin, CEO and COO only (not the doctors themselves, not other executives). Alerts for yesterday/today go to admin only.
 export const GET = guard(['ad', 'ceo', 'coo'], async (req, _c, user) => {
