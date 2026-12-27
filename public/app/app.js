@@ -101,7 +101,7 @@ h+=`<h3>รายละเอียดของเคส (OR)</h3>${area('รา
 if(c.or.sent)h+=notices();return h}
 
 // 6.1, 6.2 ...: each stores only the change; table 6 stays as first recorded
-function adjTables(c){const T=trimmers(c),c0='style="text-align:center"';return (c.adj||[]).map((a,k)=>{const after=adjusted(c.or.g,c.adj.slice(0,k+1)),t=graftTotals(after,T.length,types);return `<h3>6.${k+1} ตารางหลังปรับ</h3><p>${esc(a.why)} <span class="mut">· ${esc(a.by)} · ${esc(a.at)}</span></p><div class="scroll"><table><tr><th></th>${T.map((r,i)=>`<th scope="col" ${c0}>${i+1}. ${esc(r.n||'-')}</th>`).join('')}<th scope="col" ${c0}>รวม</th></tr>${typeRows(c).filter(([id])=>id!==4).map(([id,n])=>`<tr><th scope="row">${esc(n)}</th>${T.map((r,i)=>{return `<td ${c0}>${+after[id]?.[i]||0}</td>`}).join('')}<td ${c0}><b>${sum(after[id]?.slice(0,T.length))}</b></td></tr>`).join('')}</table></div><p class="mut">หลังปรับ: กราฟต์ทั้งหมด ${t.grafts} · เส้นผมทั้งหมด ${t.hairs}</p>`}).join('')}
+function adjTables(c){const T=trimmers(c),c0='style="text-align:center"';return (c.adj||[]).map((a,k)=>{const after=adjusted(c.or.g,c.adj.slice(0,k+1)),t=graftTotals(after,T.length,types);return `<h3>6.${k+1} ตารางหลังปรับ</h3><p>${esc(a.why)} <span class="mut">· ${esc(a.by)} · ${esc(a.at)}</span></p><div class="scroll"><table><tr><th></th><th scope="col" ${c0}>รวม</th></tr>${typeRows(c).filter(([id])=>id!==4).map(([id,n])=>`<tr><th scope="row">${esc(n)}</th><td ${c0}><b>${sum(after[id]?.slice(0,T.length))}</b></td></tr>`).join('')}</table></div><p class="mut">หลังปรับ: กราฟต์ทั้งหมด ${t.grafts} · เส้นผมทั้งหมด ${t.hairs}</p>`}).join('')}
 let adjDraft=null;
 // the unsaved 6.x form as an adjustment; cells that are not whole numbers count as nothing
 const draftG=()=>lineCalc(cur).d;
