@@ -17,7 +17,7 @@ export const GET = guard(['doctor', 'or', 'ex', 'coo', 'ceo', 'ad'], async (req,
   const since = new Date(new URL(req.url).searchParams.get('since') || NaN);
   const at = await pollMark();
   const cases = await listCases(user, Number.isNaN(since.getTime()) ? null : since, new URL(req.url).searchParams.get('all') === '1');
-  return json({ cases, at });
+  return json({ cases, at, build: process.env.VERCEL_GIT_COMMIT_SHA || 'dev' }); // the app compares this to tell the person a newer version is live
 });
 
 export const POST = guard(['doctor'], async (req, _c, user) => {
