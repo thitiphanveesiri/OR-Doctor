@@ -3,7 +3,9 @@ import { guard, json, fail } from '@/lib/api';
 import { audit } from '@/lib/auth';
 import { decJson, encJson, hnHash, decrypt } from '@/lib/crypto';
 import { canRead, applyWrite, validCore, scrub, fixPos, dateOk } from '@/lib/rbac';
-import { trash, driveId } from '@/lib/drive';
+import { trash, driveId, driveOn, putReport } from '@/lib/drive';
+import { reportHtml } from '@/lib/reporthtml.mjs';
+import { after } from 'next/server';
 import { addTech } from '@/lib/cases';
 
 // Administrator: read one case (view only; every other write route rejects the admin role)
@@ -33,6 +35,8 @@ export const PUT = guard(['doctor', 'or'], async (req, { params }, user) => {
                         WHERE id = ${row.id} AND version = ${b.v} RETURNING version`;
     if (!r.length) return conflict();
     if (next.proc !== old.proc) await addTech(next.proc);
+    // Drive mode: keep the filled-in report in the case folder (closed cases only; a failure never blocks saving)
+    if (driveOn() && next.final && !next.void) after(async () => { try { const t = await sql`SELECT key, value FROM master WHERE key IN ('types', 'doctors')`, M = Object.fromEntries(t.map((x) => [x.key, x.value])); await putReport(row.id, next.date, reportHtml({ ...next, id: row.id }, { doctor: (M.doctors || []).find((d) => d.id === next.owner)?.n || '', types: M.types || [] })); } catch (e) { console.error('drive report failed', row.id, e); } });
     await audit(user, next.void && !old.void ? 'case.void' : next.final && !old.final ? 'case.finalize' : 'case.update', row.id);
     return json({ v: r[0].version, doc: scrub(user, next) });
   } catch (e) {

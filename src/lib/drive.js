@@ -60,3 +60,16 @@ export async function trash(id) {
 
 // A media row whose bytes start with "DRIVE:" holds the Drive file id instead of the file itself. shortcut: marker instead of a column, to avoid a database migration; add a column when migrations are approved.
 export const driveId = (buf) => (buf.subarray(0, 6).toString() === 'DRIVE:' ? buf.subarray(6).toString() : null);
+
+// Report file: one Google Doc named "รายงานเคส <id>" kept in the case folder (made from HTML, updated in place on each save of a closed case).
+export async function putReport(caseId, isoDate, html) {
+  const folder = await caseFolder(caseId, isoDate), name = `รายงานเคส ${caseId}`;
+  const f = await call(`${API}/files?supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(id)&q=${encodeURIComponent(`'${folder}' in parents and name='${q(name)}' and trashed=false`)}`);
+  const fj = await f.json();
+  if (!f.ok) throw new Error('Drive lookup failed');
+  const B = 'rpt' + Date.now(), existing = fj.files[0]?.id;
+  const meta = existing ? {} : { name, parents: [folder], mimeType: 'application/vnd.google-apps.document' };
+  const body = `--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${B}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${html}\r\n--${B}--`;
+  const r = await call(`${UP}${existing ? '/' + existing : ''}?uploadType=multipart&supportsAllDrives=true&fields=id`, { method: existing ? 'PATCH' : 'POST', headers: { 'Content-Type': `multipart/related; boundary=${B}` }, body });
+  if (!r.ok) throw new Error('Drive report upload failed ' + r.status);
+}

@@ -5,6 +5,8 @@
 // shortcut: one file at a time, whole file in memory (videos up to 500 MB); fine for a one-off move.
 import crypto from 'node:crypto';
 import postgres from 'postgres';
+import { putReport } from '../src/lib/drive.js';
+import { reportHtml } from '../src/lib/reporthtml.mjs';
 
 const E = process.env, go = process.argv.includes('--go'), limit = +(process.argv.find((a) => a.startsWith('--limit='))?.split('=')[1] || 0);
 for (const k of ['DATABASE_URL', 'APP_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN', 'DRIVE_ROOT_FOLDER_ID']) if (!E[k]) throw new Error('Set ' + k);
@@ -62,4 +64,11 @@ if (go) for (const { m, b } of todo) {
   } catch (e) { bad++; console.log('✗', m.case_id, m.name, e.message); }
 }
 if (go) console.log(`เสร็จ: ย้ายสำเร็จ ${ok} · ไม่สำเร็จ ${bad}`);
+if (process.argv.includes('--reports')) { // report file for every closed case (updates the file if it is already there)
+  const M = Object.fromEntries((await sql`SELECT key, value FROM master WHERE key IN ('types', 'doctors')`).map((x) => [x.key, x.value]));
+  const cs = await sql`SELECT id, owner, doc FROM cases WHERE NOT is_void`; let n = 0, b = 0;
+  for (const r of cs) { const d = JSON.parse(dec(r.doc).toString()); if (!d.final) continue; n++;
+    if (go) try { await putReport(r.id, d.date, reportHtml({ ...d, id: r.id }, { doctor: (M.doctors || []).find((x) => x.id === r.owner)?.n || '', types: M.types || [] })); console.log('✓ report', r.id); } catch (e) { b++; console.log('✗ report', r.id, e.message); } }
+  console.log(`รายงานของเคสที่ปิดแล้ว ${n} เคส${go ? ` · ไม่สำเร็จ ${b}` : ' (dry run: เติม --go เพื่อสร้างไฟล์)'}`);
+}
 await sql.end();
