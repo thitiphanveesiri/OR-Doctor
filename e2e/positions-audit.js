@@ -23,7 +23,7 @@ const U = 'http://localhost:3123';
   const settle = (g) => g.waitForFunction(() => !busy.size && cases.every((c) => saved.get(c.id) === JSON.stringify(c)));
   const doc = await open('doc', 'x'); const orr = await open('orr', 'x');
   // admin sets ออน to only หยอด/ส่ง/โหลด (4,5,6)
-  await ad.reload(); await ad.waitForSelector('[data-pos]');
+  await ad.reload(); await ad.click('[data-a=atab][data-t=names]'); await ad.waitForSelector('[data-pos]');
   for (const c of [0, 1, 2, 3, 7, 9]) await ad.uncheck(`[data-pos="s.0.${c}"]`);
   await ad.waitForTimeout(1200);
   assert.deepEqual(await ad.evaluate(() => staff[0].pos), [4, 5, 6]); console.log('admin sets positions');
@@ -36,7 +36,7 @@ const U = 'http://localhost:3123';
   assert.deepEqual(await btn(0), ['+ หมอเอ', '+ เอก']); assert.deepEqual((await btn(4)).sort(), ['+ หมอเอ', '+ ออน', '+ เอก'].sort()); console.log('picker shows only allowed people per position');
   assert.match(await orr.evaluate(() => acts.addp({ dataset: { i: 0, n: 'ออน' } })), /ไม่ได้รับสิทธิ์/);
   // audit view
-  await ad.reload(); await ad.click('[data-a=audload]'); await ad.waitForSelector('text=สร้างเคส');
+  await ad.reload(); await ad.click('[data-a=atab][data-t=audit]'); await ad.click('[data-a=audload]'); await ad.waitForSelector('text=สร้างเคส');
   const t = await ad.textContent('#app'); assert.ok(/เข้าสู่ระบบ/.test(t) && /แก้รายชื่อ/.test(t) && /หมอเอ|doc/.test(t)); console.log('admin sees activity log');
   assert.equal((await req(doc, 'GET', '/api/audit')).s, 403); console.log('only admin can read log');
   await ad.screenshot({ path: 'out/x/admin.png', fullPage: true });

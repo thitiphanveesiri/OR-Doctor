@@ -98,7 +98,7 @@ const U = 'http://localhost:3123';
   assert.equal((await req(doc2, 'PUT', '/api/cases/' + c1, { v: 1, doc: { ...cur1.doc } })).s, 404);
 
   // admin: chief toggle, and OR/doctors lists
-  await fresh(ad); assert.equal(await ad.locator('[data-a=chief]').count(), 3); assert.equal(await ad.locator('[data-a=chief][aria-pressed=true]').count(), 1);
+  await fresh(ad); await ad.click('[data-a=atab][data-t=names]'); assert.equal(await ad.locator('[data-a=chief]').count(), 3); assert.equal(await ad.locator('[data-a=chief][aria-pressed=true]').count(), 1);
   await ad.locator('[data-a=chief]').first().click(); await ad.waitForFunction(() => doctors[0].chief === true);
   await ad.waitForTimeout(600); const m = (await req(ad, 'GET', '/api/users')).s; assert.equal(m, 200); console.log('admin chief toggle');
   assert.deepEqual(errors, []); console.log('no page errors');
