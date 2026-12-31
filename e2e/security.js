@@ -36,7 +36,7 @@ const U = 'http://localhost:3123';
     for(const [u,tabs] of [['doc',['dr','or']],['orr',['or']],['ceo1',['dr','or']],['ex1',['dr']],['chief',['dr','or']],['admin',[]]]){
       const g=u==='doc'?d:await open(u,u==='admin'?'test-admin-pw':'x');if(u==='admin'){await g.evaluate(()=>{});}
       await g.evaluate(()=>{window.__x=0});
-      if(u==='admin'){await g.reload();await g.waitForSelector('[data-a=audload]');await g.click('[data-a=audload]');await g.waitForTimeout(800)}
+      if(u==='admin'){await g.reload();for(const t of ['names','users','del','audit']){await g.click(`[data-a=atab][data-t=${t}]`);await g.waitForTimeout(300)}await g.waitForSelector('[data-a=audload]');await g.click('[data-a=audload]');await g.waitForTimeout(800)}
       for(const t of tabs.length?tabs:[null]){if(t)await g.evaluate(([id,t])=>{cur=cases.find(c=>c.id===id);tab=U.role==='or'?'or':t;render()},[c1,t]);await g.waitForTimeout(250);
         const r=await g.evaluate(()=>({x:window.__x,n:document.querySelectorAll('[id^=xss]').length}));if(r.x||r.n)bad.push(u+':'+t+':'+JSON.stringify(r))}
     }
